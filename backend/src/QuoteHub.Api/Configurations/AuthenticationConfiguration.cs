@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using QuoteHub.Api.Policies;
+using QuoteHub.Domain.Enums;
 using QuoteHub.Infrastructure.Identity;
 
 namespace QuoteHub.Api.Configurations;
@@ -23,7 +25,11 @@ public static class AuthenticationConfiguration
             });
 
         services.AddAuthorizationBuilder()
-            .AddPolicy(AuthorizationPolicies.SuperAdmin, policy => policy.RequireRole(RealmRoles.SuperAdmin));
+            .AddPolicy(AuthorizationPolicies.SuperAdmin, policy => policy.RequireRole(RealmRoles.SuperAdmin))
+            .AddPolicy(AuthorizationPolicies.TenantAdmin, policy => policy
+                .RequireAuthenticatedUser()
+                .AddRequirements(new TenantRoleRequirement(UserRole.Admin)));
+        services.AddScoped<IAuthorizationHandler, TenantRoleAuthorizationHandler>();
 
         return services;
     }

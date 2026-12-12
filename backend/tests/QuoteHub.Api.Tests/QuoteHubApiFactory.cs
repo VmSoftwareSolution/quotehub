@@ -19,8 +19,18 @@ using QuoteHub.Application.Features.Tenants.ListTenants.Dtos;
 using QuoteHub.Application.Features.Tenants.ListTenants.Queries;
 using QuoteHub.Application.Features.Tenants.UpdateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.UpdateTenant.Dtos;
+using QuoteHub.Application.Features.Users.CreateUser.Commands;
+using QuoteHub.Application.Features.Users.CreateUser.Dtos;
+using QuoteHub.Application.Features.Users.DeleteUser.Commands;
+using QuoteHub.Application.Features.Users.DeleteUser.Dtos;
+using QuoteHub.Application.Features.Users.GetUser.Dtos;
+using QuoteHub.Application.Features.Users.GetUser.Queries;
+using QuoteHub.Application.Features.Users.ListUsers.Dtos;
+using QuoteHub.Application.Features.Users.ListUsers.Queries;
 using QuoteHub.Application.Features.Users.RegisterSignIn.Commands;
 using QuoteHub.Application.Features.Users.RegisterSignIn.Dtos;
+using QuoteHub.Application.Features.Users.UpdateUser.Commands;
+using QuoteHub.Application.Features.Users.UpdateUser.Dtos;
 using QuoteHub.Application.Features.Workspaces.ListMyWorkspaces.Dtos;
 using QuoteHub.Application.Features.Workspaces.ListMyWorkspaces.Queries;
 using QuoteHub.Application.Interfaces;
@@ -50,7 +60,24 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
     public IRequestHandler<RegisterSignInCommand, ResultDto<RegisterSignInResponseDto>> RegisterSignInHandler { get; } =
         Substitute.For<IRequestHandler<RegisterSignInCommand, ResultDto<RegisterSignInResponseDto>>>();
 
+    public IRequestHandler<CreateUserCommand, ResultDto<CreateUserResponseDto>> CreateUserHandler { get; } =
+        Substitute.For<IRequestHandler<CreateUserCommand, ResultDto<CreateUserResponseDto>>>();
+
+    public IRequestHandler<ListUsersQuery, ResultDto<PagedResultDto<UserSummaryDto>>> ListUsersHandler { get; } =
+        Substitute.For<IRequestHandler<ListUsersQuery, ResultDto<PagedResultDto<UserSummaryDto>>>>();
+
+    public IRequestHandler<GetUserQuery, ResultDto<UserDetailDto>> GetUserHandler { get; } =
+        Substitute.For<IRequestHandler<GetUserQuery, ResultDto<UserDetailDto>>>();
+
+    public IRequestHandler<UpdateUserCommand, ResultDto<UpdateUserResponseDto>> UpdateUserHandler { get; } =
+        Substitute.For<IRequestHandler<UpdateUserCommand, ResultDto<UpdateUserResponseDto>>>();
+
+    public IRequestHandler<DeleteUserCommand, ResultDto<DeleteUserResponseDto>> DeleteUserHandler { get; } =
+        Substitute.For<IRequestHandler<DeleteUserCommand, ResultDto<DeleteUserResponseDto>>>();
+
     public ITenantRepository TenantRepository { get; } = Substitute.For<ITenantRepository>();
+
+    public ITenantUserRepository TenantUserRepository { get; } = Substitute.For<ITenantUserRepository>();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -84,8 +111,20 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(ListMyWorkspacesHandler);
             services.RemoveAll<IRequestHandler<RegisterSignInCommand, ResultDto<RegisterSignInResponseDto>>>();
             services.AddSingleton(RegisterSignInHandler);
+            services.RemoveAll<IRequestHandler<CreateUserCommand, ResultDto<CreateUserResponseDto>>>();
+            services.AddSingleton(CreateUserHandler);
+            services.RemoveAll<IRequestHandler<ListUsersQuery, ResultDto<PagedResultDto<UserSummaryDto>>>>();
+            services.AddSingleton(ListUsersHandler);
+            services.RemoveAll<IRequestHandler<GetUserQuery, ResultDto<UserDetailDto>>>();
+            services.AddSingleton(GetUserHandler);
+            services.RemoveAll<IRequestHandler<UpdateUserCommand, ResultDto<UpdateUserResponseDto>>>();
+            services.AddSingleton(UpdateUserHandler);
+            services.RemoveAll<IRequestHandler<DeleteUserCommand, ResultDto<DeleteUserResponseDto>>>();
+            services.AddSingleton(DeleteUserHandler);
             services.RemoveAll<ITenantRepository>();
             services.AddSingleton(TenantRepository);
+            services.RemoveAll<ITenantUserRepository>();
+            services.AddSingleton(TenantUserRepository);
         });
     }
 

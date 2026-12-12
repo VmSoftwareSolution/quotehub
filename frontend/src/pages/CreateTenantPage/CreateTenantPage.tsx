@@ -1,16 +1,19 @@
 import { CreateTenantForm } from '@/features/create-tenant'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
+import { PageHeader } from '@/shared/ui/PageHeader'
 
 export function CreateTenantPage() {
+  useDocumentTitle('Nuevo espacio de trabajo')
+
   return (
     <div className="mx-auto max-w-5xl">
-      <header className="mb-8">
-        <p className="text-sm font-medium text-indigo-600">Administración</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Nuevo espacio de trabajo</h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-500">
-          Registra un cliente en QuoteHub y su administrador inicial. El administrador recibirá acceso con una contraseña
-          temporal.
-        </p>
-      </header>
+      <Breadcrumbs items={[{ label: 'Espacios de trabajo', to: '/admin/tenants' }, { label: 'Nuevo espacio de trabajo' }]} />
+      <PageHeader
+        eyebrow="Administración"
+        title="Nuevo espacio de trabajo"
+        description="Registra un cliente en QuoteHub y su administrador inicial. El administrador recibirá acceso con una contraseña temporal."
+      />
       <CreateTenantForm />
     </div>
   )

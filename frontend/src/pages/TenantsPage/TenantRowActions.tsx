@@ -7,16 +7,15 @@ const editLinkClassName =
 
 interface TenantRowActionsProps {
   tenant: TenantSummary
-  onDeleted: (message: string) => void
 }
 
-export function TenantRowActions({ tenant, onDeleted }: TenantRowActionsProps) {
+export function TenantRowActions({ tenant }: TenantRowActionsProps) {
   return (
     <>
       <Link to={`/admin/tenants/${tenant.id}/edit`} className={editLinkClassName} aria-label={`Editar ${tenant.display_name}`}>
         Editar
       </Link>
-      {tenant.is_active && <DeleteTenantButton tenant={tenant} appearance="row" onDeleted={onDeleted} />}
+      {tenant.is_active && <DeleteTenantButton tenant={tenant} appearance="row" />}
     </>
   )
 }

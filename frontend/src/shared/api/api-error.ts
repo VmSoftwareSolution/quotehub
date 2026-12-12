@@ -40,6 +40,9 @@ export function describeApiError(error: unknown): string {
   if (error.status === 403) {
     return 'No tienes permiso para realizar esta acción.'
   }
+  if (error.status === 404 && !error.problem.code) {
+    return 'El recurso solicitado no existe o no está disponible.'
+  }
   if (error.status >= 500) {
     return `Ocurrió un error inesperado. Si persiste, comunícate con soporte indicando el código ${error.correlationId}.`
   }

@@ -2,9 +2,11 @@ import { Navigate } from 'react-router'
 import { useSession } from '@/entities/session'
 import { useMyWorkspaces, WorkspaceCard } from '@/entities/workspace'
 import { describeApiError } from '@/shared/api'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
+import { PageHeader } from '@/shared/ui/PageHeader'
 import { Skeleton } from '@/shared/ui/Skeleton'
 
 const buildingIcon = (
@@ -21,6 +23,7 @@ export function WorkspacesPage() {
   const session = useSession()
   const workspaces = useMyWorkspaces()
   const onlyWorkspace = workspaces.data?.length === 1 ? workspaces.data[0] : undefined
+  useDocumentTitle('Mis espacios de trabajo')
 
   if (onlyWorkspace) {
     return <Navigate to={`/workspaces/${onlyWorkspace.tenant_id}`} replace />
@@ -28,10 +31,7 @@ export function WorkspacesPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Hola, {session?.name}</h1>
-        <p className="mt-2 text-sm text-slate-500">Elige el espacio de trabajo al que quieres ingresar.</p>
-      </header>
+      <PageHeader title={`Hola, ${session?.name ?? ''}`} description="Elige el espacio de trabajo al que quieres ingresar." />
 
       {workspaces.isPending && (
         <div className="grid gap-3" aria-busy="true" aria-label="Cargando espacios de trabajo">

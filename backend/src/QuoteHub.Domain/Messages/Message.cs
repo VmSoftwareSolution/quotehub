@@ -39,6 +39,19 @@ public static class Message
     public const string UserEmailAlreadyRegistered = "El correo ya está registrado para otro usuario.";
     public const string UserTemporaryPasswordEqualsEmail = "La contraseña temporal no puede ser igual al correo.";
     public const string UserAlreadyInTenant = "La persona ya pertenece a este espacio de trabajo.";
+    public const string UserInactiveInTenant = "La persona ya está registrada en este espacio de trabajo, pero inactiva. Reactívala desde su edición.";
+    public const string UserCreated = "El usuario se creó correctamente.";
+    public const string UsersListed = "Usuarios consultados correctamente.";
+    public const string UserRetrieved = "Usuario consultado correctamente.";
+    public const string UserUpdated = "El usuario se actualizó correctamente.";
+    public const string UserDeleted = "El usuario se eliminó correctamente y ya no puede ingresar a este espacio de trabajo.";
+    public const string UserNotFound = "El usuario no existe en este espacio de trabajo.";
+    public const string UserAlreadyInactive = "El usuario ya está inactivo.";
+    public const string UserCannotChangeOwnAccess = "No puedes cambiar tu propio rol ni desactivar o eliminar tu propio usuario.";
+    public const string UserDocumentNumberRequired = "La cédula es obligatoria.";
+    public const string UserFullNameRequired = "El nombre completo es obligatorio.";
+    public const string UserSortByInvalid = "Solo se puede ordenar por name, email, role, status o created_at.";
+    public const string UserRoleFilterInvalid = "El rol debe ser admin, supervisor o vendedor.";
 
     public const string WorkspacesListed = "Espacios de trabajo consultados correctamente.";
     public const string SignInRegistered = "Ingreso registrado correctamente.";

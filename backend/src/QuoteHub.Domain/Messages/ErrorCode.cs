@@ -13,4 +13,12 @@ public static class ErrorCode
     public const string UserEmailAlreadyRegistered = "user.email_already_registered";
 
     public const string UserAlreadyInTenant = "user.already_in_tenant";
+
+    public const string UserInactiveInTenant = "user.inactive_in_tenant";
+
+    public const string UserNotFound = "user.not_found";
+
+    public const string UserAlreadyInactive = "user.already_inactive";
+
+    public const string UserCannotChangeOwnAccess = "user.cannot_change_own_access";
 }

@@ -7,7 +7,7 @@ export {
   maxCcLength,
   nitLength,
   nitLengthMessage,
-} from './model/identity-document'
+} from '@/shared/lib/identity-document'
 export { addDuplicatedRutIssues, rutsSchema, toRutFieldPath, toRutList, type RutInput } from './model/ruts'
 export {
   documentTypeByPersonType,

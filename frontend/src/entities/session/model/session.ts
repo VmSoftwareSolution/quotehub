@@ -41,3 +41,7 @@ export function useSession(): Session | null {
 export function hasRole(session: Session | null, role: Role): boolean {
   return session?.roles.includes(role) ?? false
 }
+
+export function isSessionEmail(session: Session | null, email: string): boolean {
+  return Boolean(session?.email) && session?.email?.toLowerCase() === email.toLowerCase()
+}

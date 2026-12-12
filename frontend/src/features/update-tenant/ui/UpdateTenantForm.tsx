@@ -4,11 +4,13 @@ import { useForm, type FieldPath } from 'react-hook-form'
 import { Link } from 'react-router'
 import { personTypeLabels, RutsField, TenantDocument, toRutFieldPath, type TenantDetail } from '@/entities/tenant'
 import { ApiError, describeApiError } from '@/shared/api'
+import { toast } from '@/shared/lib/toast'
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { CheckboxField } from '@/shared/ui/CheckboxField'
 import { FormSection } from '@/shared/ui/FormSection'
 import { TextField } from '@/shared/ui/TextField'
+import { useUnsavedChangesGuard } from '@/shared/ui/useUnsavedChangesGuard'
 import { useUpdateTenant } from '../api/update-tenant'
 import { toUpdateTenantRequest } from '../model/to-update-tenant-request'
 import {
@@ -47,6 +49,7 @@ export function UpdateTenantForm({ tenant }: { tenant: TenantDetail }) {
     defaultValues: toUpdateTenantForm(tenant),
     mode: 'onTouched',
   })
+  const unsavedChangesDialog = useUnsavedChangesGuard(isDirty)
 
   function applyServerErrors(error: unknown) {
     if (!(error instanceof ApiError)) {
@@ -67,8 +70,9 @@ export function UpdateTenantForm({ tenant }: { tenant: TenantDetail }) {
   const onSubmit = handleSubmit(async (values) => {
     setUnmappedErrors([])
     try {
-      await updateTenant.mutateAsync(toUpdateTenantRequest(values, tenant))
+      const response = await updateTenant.mutateAsync(toUpdateTenantRequest(values, tenant))
       reset(getValues())
+      toast.success(response.message)
     } catch (error) {
       applyServerErrors(error)
     }
@@ -76,9 +80,6 @@ export function UpdateTenantForm({ tenant }: { tenant: TenantDetail }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      {updateTenant.isSuccess && !isDirty && (
-        <Alert tone="success" title={updateTenant.data.message} className="mb-8" />
-      )}
       {updateTenant.isError && (
         <Alert tone="error" title="No se pudo guardar el espacio de trabajo" className="mb-8">
           <p>{describeApiError(updateTenant.error)}</p>
@@ -135,6 +136,7 @@ export function UpdateTenantForm({ tenant }: { tenant: TenantDetail }) {
         </div>
       </FormSection>
 
+      {unsavedChangesDialog}
 
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
         <Link to="/admin/tenants" className={secondaryLinkClassName}>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { TenantSummary } from '@/entities/tenant'
 import { describeApiError } from '@/shared/api'
+import { toast } from '@/shared/lib/toast'
 import { Button } from '@/shared/ui/Button'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { useDeleteTenant } from '../api/delete-tenant'
@@ -8,7 +9,7 @@ import { useDeleteTenant } from '../api/delete-tenant'
 interface DeleteTenantButtonProps {
   tenant: Pick<TenantSummary, 'id' | 'display_name'>
   appearance: 'row' | 'standalone'
-  onDeleted: (message: string) => void
+  onDeleted?: () => void
 }
 
 export function DeleteTenantButton({ tenant, appearance, onDeleted }: DeleteTenantButtonProps) {
@@ -24,7 +25,8 @@ export function DeleteTenantButton({ tenant, appearance, onDeleted }: DeleteTena
     deleteTenant.mutate(tenant.id, {
       onSuccess: (response) => {
         setIsConfirming(false)
-        onDeleted(response.message)
+        toast.success(response.message)
+        onDeleted?.()
       },
     })
   }

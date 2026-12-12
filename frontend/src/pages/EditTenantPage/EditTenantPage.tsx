@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { TenantStatusBadge, useTenant } from '@/entities/tenant'
 import { DeleteTenantButton } from '@/features/delete-tenant'
@@ -6,30 +6,33 @@ import { ReactivateTenantButton } from '@/features/reactivate-tenant'
 import { UpdateTenantForm } from '@/features/update-tenant'
 import { ApiError, describeApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
-import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { Skeleton } from '@/shared/ui/Skeleton'
-import type { NoticeState } from '@/shared/lib/navigation-notice'
+import { leaveWithoutGuard } from '@/shared/lib/navigation-state'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { Breadcrumbs } from '@/shared/ui/Breadcrumbs'
+import { PageHeader } from '@/shared/ui/PageHeader'
 
 export function EditTenantPage() {
   const { tenantId = '' } = useParams()
   const navigate = useNavigate()
   const tenant = useTenant(tenantId)
-  const [notice, setNotice] = useState<string | null>(null)
 
-  function goToListWith(notice: string) {
-    const state: NoticeState = { notice }
-    void navigate('/admin/tenants', { state })
+  useDocumentTitle(tenant.data ? `Editar ${tenant.data.display_name}` : 'Editar espacio de trabajo')
+
+  function goToList() {
+    void navigate('/admin/tenants', { state: leaveWithoutGuard })
   }
 
   return (
     <div className="mx-auto max-w-5xl">
-      <nav aria-label="Ruta" className="mb-4 text-sm">
-        <Link to="/admin/tenants" className="font-medium text-slate-500 hover:text-slate-700">
-          ← Espacios de trabajo
-        </Link>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: 'Espacios de trabajo', to: '/admin/tenants' },
+          { label: tenant.data?.display_name ?? 'Editar espacio de trabajo' },
+        ]}
+      />
 
       {tenant.isPending && <EditTenantSkeleton />}
 
@@ -60,16 +63,12 @@ export function EditTenantPage() {
 
       {tenant.data && (
         <>
-          <header className="mb-8">
-            <p className="text-sm font-medium text-indigo-600">Administración</p>
-            <div className="mt-1 flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{tenant.data.display_name}</h1>
-              <TenantStatusBadge isActive={tenant.data.is_active} />
-            </div>
-            <p className="mt-2 max-w-2xl text-sm text-slate-500">Edita los datos del espacio de trabajo y su estado.</p>
-          </header>
-
-          {notice && <Alert tone="success" title={notice} className="mb-6" />}
+          <PageHeader
+            eyebrow="Administración"
+            title={tenant.data.display_name}
+            badges={<TenantStatusBadge isActive={tenant.data.is_active} />}
+            description="Edita los datos del espacio de trabajo y su estado."
+          />
 
           <UpdateTenantForm key={tenant.data.id} tenant={tenant.data} />
 
@@ -78,14 +77,14 @@ export function EditTenantPage() {
               tone="danger"
               title="Eliminar espacio de trabajo"
               description="Queda inactivo y sus usuarios pierden el acceso. La información se conserva y puedes reactivarlo después."
-              action={<DeleteTenantButton tenant={tenant.data} appearance="standalone" onDeleted={goToListWith} />}
+              action={<DeleteTenantButton tenant={tenant.data} appearance="standalone" onDeleted={goToList} />}
             />
           ) : (
             <StatusZone
               tone="inactive"
               title="Espacio de trabajo inactivo"
               description="Sus usuarios no pueden ingresar. Al reactivarlo recuperan el acceso con sus mismas credenciales."
-              action={<ReactivateTenantButton tenant={tenant.data} onReactivated={setNotice} />}
+              action={<ReactivateTenantButton tenant={tenant.data} />}
             />
           )}
         </>

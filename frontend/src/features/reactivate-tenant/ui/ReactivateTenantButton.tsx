@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import type { TenantDetail } from '@/entities/tenant'
 import { describeApiError } from '@/shared/api'
+import { toast } from '@/shared/lib/toast'
 import { Button } from '@/shared/ui/Button'
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog'
 import { useReactivateTenant } from '../api/reactivate-tenant'
 
 interface ReactivateTenantButtonProps {
   tenant: TenantDetail
-  onReactivated: (message: string) => void
 }
 
-export function ReactivateTenantButton({ tenant, onReactivated }: ReactivateTenantButtonProps) {
+export function ReactivateTenantButton({ tenant }: ReactivateTenantButtonProps) {
   const reactivateTenant = useReactivateTenant()
   const [isConfirming, setIsConfirming] = useState(false)
 
@@ -23,7 +23,7 @@ export function ReactivateTenantButton({ tenant, onReactivated }: ReactivateTena
     reactivateTenant.mutate(tenant, {
       onSuccess: (response) => {
         setIsConfirming(false)
-        onReactivated(response.message)
+        toast.success(response.message)
       },
     })
   }

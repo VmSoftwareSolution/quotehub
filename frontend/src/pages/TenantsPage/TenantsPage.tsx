@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   TenantCardList,
   TenantsListSkeleton,
@@ -11,10 +11,11 @@ import {
 import { describeApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
-import { Alert } from '@/shared/ui/Alert'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
 import { Button } from '@/shared/ui/Button'
 import { CompactSelect } from '@/shared/ui/CompactSelect'
 import { EmptyState } from '@/shared/ui/EmptyState'
+import { PageHeader } from '@/shared/ui/PageHeader'
 import { Pagination } from '@/shared/ui/Pagination'
 import { SearchInput } from '@/shared/ui/SearchInput'
 import { SegmentedControl } from '@/shared/ui/SegmentedControl'
@@ -30,7 +31,6 @@ import {
   toTenantListParams,
   withSortField,
 } from './tenant-list-params'
-import { readNotice } from '@/shared/lib/navigation-notice'
 import { TenantRowActions } from './TenantRowActions'
 
 const typingDelayMs = 250
@@ -46,14 +46,13 @@ const createLinkClassName =
 
 export function TenantsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const location = useLocation()
-  const [notice, setNotice] = useState(() => readNotice(location.state))
   const filter = readTenantListFilter(searchParams)
   const [nameInput, setNameInput] = useState(filter.name)
   const [documentInput, setDocumentInput] = useState(filter.documentNumber)
   const debouncedName = useDebouncedValue(nameInput.trim(), typingDelayMs)
   const debouncedDocument = useDebouncedValue(documentInput, typingDelayMs)
   const tenants = useTenants(filter)
+  useDocumentTitle('Espacios de trabajo')
   const isTypingSettled = debouncedName === nameInput.trim() && debouncedDocument === documentInput
 
   useEffect(() => {
@@ -75,7 +74,7 @@ export function TenantsPage() {
     applyFilter({ ...filter, name: '', documentNumber: '', isActive: null, page: 1 })
   }
 
-  const renderActions = (tenant: TenantSummary) => <TenantRowActions tenant={tenant} onDeleted={setNotice} />
+  const renderActions = (tenant: TenantSummary) => <TenantRowActions tenant={tenant} />
 
   const result = tenants.data?.results
   const isFiltered = hasActiveFilters(filter)
@@ -83,30 +82,23 @@ export function TenantsPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-indigo-600">Administración</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Espacios de trabajo</h1>
-          <p className="mt-1 text-sm text-slate-500" aria-live="polite">
+      <PageHeader
+        eyebrow="Administración"
+        title="Espacios de trabajo"
+        description={
+          <span aria-live="polite">
             {result
-              ? `${result.total_count} ${result.total_count === 1 ? 'espacio de trabajo' : 'espacios de trabajo'}${isFiltered ? ' con los filtros aplicados' : ' registrados'}`
+              ? `${result.total_count} ${result.total_count === 1 ? 'espacio de trabajo' : 'espacios de trabajo'}${isFiltered ? ' con los filtros aplicados' : ' registrados'}.`
               : 'Clientes registrados en QuoteHub.'}
-          </p>
-        </div>
-        <Link to="/admin/tenants/new" className={createLinkClassName}>
-          {plusIcon}
-          Nuevo espacio de trabajo
-        </Link>
-      </header>
-
-      {notice && (
-        <div className="mb-4 flex items-start gap-3">
-          <Alert tone="success" title={notice} className="flex-1" />
-          <Button variant="ghost" size="sm" onClick={() => setNotice(null)} aria-label="Cerrar aviso" className="mt-1.5">
-            Cerrar
-          </Button>
-        </div>
-      )}
+          </span>
+        }
+        actions={
+          <Link to="/admin/tenants/new" className={createLinkClassName}>
+            {plusIcon}
+            Nuevo espacio de trabajo
+          </Link>
+        }
+      />
 
       <section aria-label="Listado de espacios de trabajo" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="space-y-3 border-b border-slate-200 bg-white p-4">

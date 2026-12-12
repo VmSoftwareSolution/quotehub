@@ -6,7 +6,7 @@ export function RequireRole({ role, children }: { role: Role; children: ReactNod
   const session = useSession()
 
   if (!hasRole(session, role)) {
-    return <NotFoundPage title="Acceso restringido" description="Tu rol no tiene permiso para ver esta sección." />
+    return <NotFoundPage variant="forbidden" />
   }
   return children
 }

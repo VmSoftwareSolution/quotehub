@@ -52,7 +52,7 @@ internal sealed class TenantRepository(QuoteHubDbContext dbContext, SensitiveDat
 
         if (criteria.Name is { } name)
         {
-            var pattern = $"%{EscapeLikePattern(name)}%";
+            var pattern = LikePattern.Contains(name);
             tenants = tenants.Where(t =>
                 EF.Functions.ILike(t.DisplayName, pattern) || (t.LegalName != null && EF.Functions.ILike(t.LegalName, pattern)));
         }
@@ -102,9 +102,4 @@ internal sealed class TenantRepository(QuoteHubDbContext dbContext, SensitiveDat
             TenantSortField.DocumentNumber => tenants.OrderBy(t => t.DocumentNumber.PadLeft(_documentSortWidth, '0'), criteria.SortOrder),
             _ => tenants.OrderBy(t => t.CreatedAt, criteria.SortOrder),
         };
-
-    private static string EscapeLikePattern(string value) =>
-        value.Replace(@"\", @"\\", StringComparison.Ordinal)
-            .Replace("%", @"\%", StringComparison.Ordinal)
-            .Replace("_", @"\_", StringComparison.Ordinal);
 }

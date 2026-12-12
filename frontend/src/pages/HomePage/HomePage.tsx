@@ -1,9 +1,12 @@
 import { Link, Navigate } from 'react-router'
 import { hasRole, roleLabels, useSession } from '@/entities/session'
+import { useDocumentTitle } from '@/shared/lib/use-document-title'
+import { PageHeader } from '@/shared/ui/PageHeader'
 
 export function HomePage() {
   const session = useSession()
   const isSuperAdmin = hasRole(session, 'super_admin')
+  useDocumentTitle('Inicio')
 
   if (!isSuperAdmin) {
     return <Navigate to="/workspaces" replace />
@@ -11,10 +14,7 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Hola, {session?.name}</h1>
-        <p className="mt-2 text-sm text-slate-500">Ingresaste como {roleLabels.super_admin.toLowerCase()}.</p>
-      </header>
+      <PageHeader title={`Hola, ${session?.name ?? ''}`} description={`Ingresaste como ${roleLabels.super_admin.toLowerCase()}. ¿Qué quieres hacer hoy?`} />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Link

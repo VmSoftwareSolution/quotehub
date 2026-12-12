@@ -17,6 +17,7 @@ import { CheckboxField } from '@/shared/ui/CheckboxField'
 import { FormSection } from '@/shared/ui/FormSection'
 import { RadioCard } from '@/shared/ui/RadioCard'
 import { TextField } from '@/shared/ui/TextField'
+import { useUnsavedChangesGuard } from '@/shared/ui/useUnsavedChangesGuard'
 import { useCreateTenant } from '../api/create-tenant'
 import {
   createTenantSchema,
@@ -66,12 +67,13 @@ export function CreateTenantForm() {
     setValue,
     clearErrors,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CreateTenantFormInput, unknown, CreateTenantFormValues>({
     resolver: zodResolver(createTenantSchema),
     defaultValues: emptyCreateTenantForm,
     mode: 'onTouched',
   })
+  const unsavedChangesDialog = useUnsavedChangesGuard(isDirty && !createTenant.isSuccess)
 
   const isJuridica = useWatch({ control, name: 'person_type' }) === 'juridica'
   const documentNumber = useWatch({ control, name: 'document_number' }).trim()
@@ -273,6 +275,8 @@ export function CreateTenantForm() {
           {...register('admin.temporary_password')}
         />
       </FormSection>
+
+      {unsavedChangesDialog}
 
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={resetForm} disabled={createTenant.isPending}>

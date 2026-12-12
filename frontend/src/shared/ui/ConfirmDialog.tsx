@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Alert } from './Alert'
 import { cn } from '@/shared/lib/cn'
 import { Button } from './Button'
@@ -16,6 +16,7 @@ interface ConfirmDialogProps {
   title: string
   children: ReactNode
   confirmLabel: string
+  cancelLabel?: string
   pendingLabel: string
   isPending: boolean
   error?: string
@@ -23,8 +24,21 @@ interface ConfirmDialogProps {
   onClose: () => void
 }
 
-export function ConfirmDialog({ open, tone, title, children, confirmLabel, pendingLabel, isPending, error, onConfirm, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  tone,
+  title,
+  children,
+  confirmLabel,
+  cancelLabel = 'Cancelar',
+  pendingLabel,
+  isPending,
+  error,
+  onConfirm,
+  onClose,
+}: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -39,7 +53,7 @@ export function ConfirmDialog({ open, tone, title, children, confirmLabel, pendi
   return (
     <dialog
       ref={dialogRef}
-      aria-labelledby="confirm-dialog-title"
+      aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
         if (!isPending) {
@@ -59,7 +73,7 @@ export function ConfirmDialog({ open, tone, title, children, confirmLabel, pendi
           </svg>
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="confirm-dialog-title" className="text-base font-semibold text-slate-900">
+          <h2 id={titleId} className="text-base font-semibold text-slate-900">
             {title}
           </h2>
           <div className="mt-2 space-y-2 text-sm text-slate-600">{children}</div>
@@ -72,7 +86,7 @@ export function ConfirmDialog({ open, tone, title, children, confirmLabel, pendi
       </div>
       <div className="flex flex-col-reverse gap-3 rounded-b-2xl border-t border-slate-200 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onClose} disabled={isPending}>
-          Cancelar
+          {cancelLabel}
         </Button>
         <Button variant={tone} onClick={onConfirm} isLoading={isPending}>
           {isPending ? pendingLabel : confirmLabel}
