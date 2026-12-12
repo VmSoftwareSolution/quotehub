@@ -1,0 +1,5 @@
+CREATE UNIQUE INDEX IF NOT EXISTS ux_tenants_document ON tenants (document_type, document_hash);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_users_email ON users (email);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_users_keycloak_user_id ON users (keycloak_user_id);
+CREATE INDEX IF NOT EXISTS ix_users_tenant_id ON users (tenant_id);

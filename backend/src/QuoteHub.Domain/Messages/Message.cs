@@ -1,0 +1,22 @@
+namespace QuoteHub.Domain.Messages;
+
+public static class Message
+{
+    public const string ValidationFailed = "Uno o más campos no son válidos.";
+    public const string InvalidRequestValue = "Falta un campo obligatorio o el valor no tiene el formato esperado.";
+    public const string UnexpectedError = "Ocurrió un error inesperado. Si persiste, comunícate con soporte indicando el correlation_id.";
+
+    public const string TenantCreated = "El espacio de trabajo se creó correctamente.";
+    public const string TenantDocumentAlreadyRegistered = "La identificación ya está registrada en otro espacio de trabajo.";
+    public const string TenantJuridicaRequiresNit = "Una persona jurídica debe identificarse con NIT.";
+    public const string TenantNaturalRequiresCc = "Una persona natural debe identificarse con cédula de ciudadanía (CC).";
+    public const string TenantLegalNameRequired = "La razón social es obligatoria para una persona jurídica.";
+    public const string TenantLegalNameNotAllowed = "Una persona natural no lleva razón social.";
+    public const string TenantVerificationDigitRequired = "El dígito de verificación es obligatorio para un NIT.";
+    public const string TenantVerificationDigitInvalid = "El dígito de verificación no corresponde al NIT.";
+    public const string TenantVerificationDigitNotAllowed = "Una persona natural no lleva dígito de verificación.";
+
+    public const string UserAdminDocumentNumberRequired = "La cédula del administrador inicial es obligatoria para una persona jurídica.";
+    public const string UserAdminFullNameRequired = "El nombre del administrador inicial es obligatorio para una persona jurídica.";
+    public const string UserEmailAlreadyRegistered = "El correo ya está registrado para otro usuario.";
+}

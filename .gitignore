@@ -19,3 +19,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Claude Code (reglas locales del proyecto)
+.claude/

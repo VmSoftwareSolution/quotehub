@@ -1,0 +1,21 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using QuoteHub.Domain.Exceptions;
+using QuoteHub.Domain.Messages;
+
+namespace QuoteHub.Infrastructure.Persistence;
+
+public static class UniqueViolationTranslator
+{
+    private static readonly Dictionary<string, (string Code, string Message)> _conflictByConstraint = new()
+    {
+        [UniqueConstraints.TenantDocument] = (ErrorCode.TenantDocumentAlreadyRegistered, Message.TenantDocumentAlreadyRegistered),
+        [UniqueConstraints.UserEmail] = (ErrorCode.UserEmailAlreadyRegistered, Message.UserEmailAlreadyRegistered),
+    };
+
+    public static ConflictException? Translate(DbUpdateException exception) =>
+        exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: { } constraint }
+            && _conflictByConstraint.TryGetValue(constraint, out var conflict)
+            ? new ConflictException(conflict.Code, conflict.Message)
+            : null;
+}
