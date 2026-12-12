@@ -12,6 +12,9 @@ public static class UniqueViolationTranslator
         [UniqueConstraints.TenantDocument] = (ErrorCode.TenantDocumentAlreadyRegistered, Message.TenantDocumentAlreadyRegistered),
         [UniqueConstraints.UserTenantEmail] = (ErrorCode.UserAlreadyInTenant, Message.UserAlreadyInTenant),
         [UniqueConstraints.UserTenantIdentity] = (ErrorCode.UserAlreadyInTenant, Message.UserAlreadyInTenant),
+        [UniqueConstraints.QuoteReasonTenantAbbreviation] =
+            (ErrorCode.QuoteReasonAbbreviationAlreadyRegistered, Message.QuoteReasonAbbreviationAlreadyRegistered),
+        [UniqueConstraints.QuoteReasonTenantName] = (ErrorCode.QuoteReasonNameAlreadyRegistered, Message.QuoteReasonNameAlreadyRegistered),
     };
 
     public static ConflictException? Translate(DbUpdateException exception) =>

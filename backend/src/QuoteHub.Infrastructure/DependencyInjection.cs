@@ -57,6 +57,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<QuoteHubDbContext>());
         services.AddScoped<ITenantRepository, TenantRepository>();
         services.AddScoped<ITenantUserRepository, TenantUserRepository>();
+        services.AddScoped<IQuoteReasonRepository, QuoteReasonRepository>();
 
         return services;
     }

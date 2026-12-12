@@ -32,6 +32,12 @@ export function WorkspacePage() {
           description="Crea, envía y da seguimiento a las cotizaciones de tus clientes."
           badge={<Badge tone="slate">Próximamente</Badge>}
         />
+        <ShortcutCard
+          to={`${basePath}/quote-reasons`}
+          icon={tagIcon}
+          title="Motivos de cotización"
+          description="Define por qué se cotiza (repuestos, soporte, …) y la abreviación que identifica cada motivo."
+        />
         {isAdmin && (
           <>
             <ShortcutCard
@@ -111,5 +117,11 @@ const usersIcon = (
 const userPlusIcon = (
   <svg viewBox="0 0 20 20" fill="currentColor" className="size-5">
     <path d="M10 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM1.615 16.428a1.224 1.224 0 0 1-.569-1.175 6.002 6.002 0 0 1 11.908 0c.058.467-.172.92-.57 1.174A9.953 9.953 0 0 1 7 18a9.953 9.953 0 0 1-5.385-1.572ZM16.25 5.75a.75.75 0 0 0-1.5 0v2h-2a.75.75 0 0 0 0 1.5h2v2a.75.75 0 0 0 1.5 0v-2h2a.75.75 0 0 0 0-1.5h-2v-2Z" />
+  </svg>
+)
+
+const tagIcon = (
+  <svg viewBox="0 0 20 20" fill="currentColor" className="size-5">
+    <path fillRule="evenodd" d="M4.5 2A2.5 2.5 0 0 0 2 4.5v3.879a2.5 2.5 0 0 0 .732 1.767l7.5 7.5a2.5 2.5 0 0 0 3.536 0l3.878-3.878a2.5 2.5 0 0 0 0-3.536l-7.5-7.5A2.5 2.5 0 0 0 8.38 2H4.5ZM5 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clipRule="evenodd" />
   </svg>
 )

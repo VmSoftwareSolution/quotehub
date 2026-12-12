@@ -19,7 +19,7 @@ public sealed class TenantRoleAuthorizationHandler(ITenantUserRepository userRep
 
         var role = await _userRepository.FindActiveRoleAsync(tenantId, context.User.GetIdentityId(), httpContext.RequestAborted);
 
-        if (role == requirement.Role)
+        if (role is { } activeRole && requirement.AllowedRoles.Contains(activeRole))
         {
             context.Succeed(requirement);
         }

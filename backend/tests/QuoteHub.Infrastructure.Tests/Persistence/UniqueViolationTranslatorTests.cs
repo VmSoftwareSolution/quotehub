@@ -11,6 +11,8 @@ public class UniqueViolationTranslatorTests
     [InlineData(UniqueConstraints.TenantDocument, ErrorCode.TenantDocumentAlreadyRegistered)]
     [InlineData(UniqueConstraints.UserTenantEmail, ErrorCode.UserAlreadyInTenant)]
     [InlineData(UniqueConstraints.UserTenantIdentity, ErrorCode.UserAlreadyInTenant)]
+    [InlineData(UniqueConstraints.QuoteReasonTenantAbbreviation, ErrorCode.QuoteReasonAbbreviationAlreadyRegistered)]
+    [InlineData(UniqueConstraints.QuoteReasonTenantName, ErrorCode.QuoteReasonNameAlreadyRegistered)]
     public void Translate_KnownUniqueIndex_ReturnsConflictWithItsCode(string constraint, string expectedCode)
     {
         var conflict = UniqueViolationTranslator.Translate(UpdateFailure(PostgresErrorCodes.UniqueViolation, constraint));

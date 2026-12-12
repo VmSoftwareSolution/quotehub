@@ -16,6 +16,8 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
 
     public DbSet<TenantUserEntity> Users => Set<TenantUserEntity>();
 
+    public DbSet<QuoteReasonEntity> QuoteReasons => Set<QuoteReasonEntity>();
+
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         StampTenantDocumentHashes();
@@ -37,6 +39,7 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
         modelBuilder.ApplyConfiguration(new TenantConfiguration(encryptedString));
         modelBuilder.ApplyConfiguration(new TenantRutConfiguration(encryptedString));
         modelBuilder.ApplyConfiguration(new TenantUserConfiguration(encryptedString));
+        modelBuilder.ApplyConfiguration(new QuoteReasonConfiguration());
     }
 
     private void StampTenantDocumentHashes()

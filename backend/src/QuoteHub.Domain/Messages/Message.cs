@@ -53,6 +53,21 @@ public static class Message
     public const string UserSortByInvalid = "Solo se puede ordenar por name, email, role, status o created_at.";
     public const string UserRoleFilterInvalid = "El rol debe ser admin, supervisor o vendedor.";
 
+    public const string QuoteReasonCreated = "El motivo de cotización se creó correctamente.";
+    public const string QuoteReasonsListed = "Motivos de cotización consultados correctamente.";
+    public const string QuoteReasonRetrieved = "Motivo de cotización consultado correctamente.";
+    public const string QuoteReasonUpdated = "El motivo de cotización se actualizó correctamente.";
+    public const string QuoteReasonDeleted = "El motivo de cotización se eliminó correctamente y ya no estará disponible para nuevas cotizaciones.";
+    public const string QuoteReasonNotFound = "El motivo de cotización no existe en este espacio de trabajo.";
+    public const string QuoteReasonAlreadyInactive = "El motivo de cotización ya está inactivo.";
+    public const string QuoteReasonNameAlreadyRegistered = "Ya existe un motivo con ese nombre en este espacio de trabajo (puede estar inactivo).";
+    public const string QuoteReasonAbbreviationAlreadyRegistered = "La abreviación ya la usa otro motivo de este espacio de trabajo (puede estar inactivo).";
+    public const string QuoteReasonNameRequired = "El nombre es obligatorio.";
+    public const string QuoteReasonAbbreviationRequired = "La abreviación es obligatoria.";
+    public const string QuoteReasonAbbreviationInvalid = "La abreviación debe tener exactamente 2 letras, sin números, espacios ni símbolos.";
+    public const string QuoteReasonDescriptionRequired = "La descripción es obligatoria.";
+    public const string QuoteReasonSortByInvalid = "Solo se puede ordenar por name, abbreviation, status o created_at.";
+
     public const string WorkspacesListed = "Espacios de trabajo consultados correctamente.";
     public const string SignInRegistered = "Ingreso registrado correctamente.";
 }

@@ -33,4 +33,17 @@ BEGIN
         ALTER TABLE tenant_ruts ADD CONSTRAINT fk_tenant_ruts_tenants_tenant_id
             FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE CASCADE;
     END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pk_quote_reasons') THEN
+        ALTER TABLE quote_reasons ADD CONSTRAINT pk_quote_reasons PRIMARY KEY (id);
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_quote_reasons_tenants_tenant_id') THEN
+        ALTER TABLE quote_reasons ADD CONSTRAINT fk_quote_reasons_tenants_tenant_id
+            FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE RESTRICT;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_quote_reasons_abbreviation') THEN
+        ALTER TABLE quote_reasons ADD CONSTRAINT ck_quote_reasons_abbreviation CHECK (abbreviation ~ '^[A-Z]{2}$');
+    END IF;
 END $$;

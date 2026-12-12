@@ -1,10 +1,13 @@
 import { createBrowserRouter } from 'react-router'
+import { CreateQuoteReasonPage } from '@/pages/CreateQuoteReasonPage'
 import { CreateTenantPage } from '@/pages/CreateTenantPage'
 import { CreateUserPage } from '@/pages/CreateUserPage'
+import { EditQuoteReasonPage } from '@/pages/EditQuoteReasonPage'
 import { EditTenantPage } from '@/pages/EditTenantPage'
 import { EditUserPage } from '@/pages/EditUserPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { QuoteReasonsPage } from '@/pages/QuoteReasonsPage'
 import { TenantsPage } from '@/pages/TenantsPage'
 import { UsersPage } from '@/pages/UsersPage'
 import { WorkspacePage } from '@/pages/WorkspacePage'
@@ -30,6 +33,9 @@ export const router = createBrowserRouter([
         element: <WorkspaceLayout />,
         children: [
           { index: true, element: <WorkspacePage /> },
+          { path: 'quote-reasons', element: <QuoteReasonsPage /> },
+          { path: 'quote-reasons/new', element: <CreateQuoteReasonPage /> },
+          { path: 'quote-reasons/:quoteReasonId/edit', element: <EditQuoteReasonPage /> },
           {
             path: 'users',
             element: (

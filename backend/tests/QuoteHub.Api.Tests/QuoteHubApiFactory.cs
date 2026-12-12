@@ -9,6 +9,16 @@ using NSubstitute;
 using QuoteHub.Application.Abstractions.Messaging;
 using QuoteHub.Application.Common.Pagination;
 using QuoteHub.Application.Common.Responses;
+using QuoteHub.Application.Features.QuoteReasons.CreateQuoteReason.Commands;
+using QuoteHub.Application.Features.QuoteReasons.CreateQuoteReason.Dtos;
+using QuoteHub.Application.Features.QuoteReasons.DeleteQuoteReason.Commands;
+using QuoteHub.Application.Features.QuoteReasons.DeleteQuoteReason.Dtos;
+using QuoteHub.Application.Features.QuoteReasons.GetQuoteReason.Dtos;
+using QuoteHub.Application.Features.QuoteReasons.GetQuoteReason.Queries;
+using QuoteHub.Application.Features.QuoteReasons.ListQuoteReasons.Dtos;
+using QuoteHub.Application.Features.QuoteReasons.ListQuoteReasons.Queries;
+using QuoteHub.Application.Features.QuoteReasons.UpdateQuoteReason.Commands;
+using QuoteHub.Application.Features.QuoteReasons.UpdateQuoteReason.Dtos;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Dtos;
 using QuoteHub.Application.Features.Tenants.DeleteTenant.Commands;
@@ -75,6 +85,21 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
     public IRequestHandler<DeleteUserCommand, ResultDto<DeleteUserResponseDto>> DeleteUserHandler { get; } =
         Substitute.For<IRequestHandler<DeleteUserCommand, ResultDto<DeleteUserResponseDto>>>();
 
+    public IRequestHandler<CreateQuoteReasonCommand, ResultDto<CreateQuoteReasonResponseDto>> CreateQuoteReasonHandler { get; } =
+        Substitute.For<IRequestHandler<CreateQuoteReasonCommand, ResultDto<CreateQuoteReasonResponseDto>>>();
+
+    public IRequestHandler<ListQuoteReasonsQuery, ResultDto<PagedResultDto<QuoteReasonSummaryDto>>> ListQuoteReasonsHandler { get; } =
+        Substitute.For<IRequestHandler<ListQuoteReasonsQuery, ResultDto<PagedResultDto<QuoteReasonSummaryDto>>>>();
+
+    public IRequestHandler<GetQuoteReasonQuery, ResultDto<QuoteReasonDetailDto>> GetQuoteReasonHandler { get; } =
+        Substitute.For<IRequestHandler<GetQuoteReasonQuery, ResultDto<QuoteReasonDetailDto>>>();
+
+    public IRequestHandler<UpdateQuoteReasonCommand, ResultDto<UpdateQuoteReasonResponseDto>> UpdateQuoteReasonHandler { get; } =
+        Substitute.For<IRequestHandler<UpdateQuoteReasonCommand, ResultDto<UpdateQuoteReasonResponseDto>>>();
+
+    public IRequestHandler<DeleteQuoteReasonCommand, ResultDto<DeleteQuoteReasonResponseDto>> DeleteQuoteReasonHandler { get; } =
+        Substitute.For<IRequestHandler<DeleteQuoteReasonCommand, ResultDto<DeleteQuoteReasonResponseDto>>>();
+
     public ITenantRepository TenantRepository { get; } = Substitute.For<ITenantRepository>();
 
     public ITenantUserRepository TenantUserRepository { get; } = Substitute.For<ITenantUserRepository>();
@@ -121,6 +146,16 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(UpdateUserHandler);
             services.RemoveAll<IRequestHandler<DeleteUserCommand, ResultDto<DeleteUserResponseDto>>>();
             services.AddSingleton(DeleteUserHandler);
+            services.RemoveAll<IRequestHandler<CreateQuoteReasonCommand, ResultDto<CreateQuoteReasonResponseDto>>>();
+            services.AddSingleton(CreateQuoteReasonHandler);
+            services.RemoveAll<IRequestHandler<ListQuoteReasonsQuery, ResultDto<PagedResultDto<QuoteReasonSummaryDto>>>>();
+            services.AddSingleton(ListQuoteReasonsHandler);
+            services.RemoveAll<IRequestHandler<GetQuoteReasonQuery, ResultDto<QuoteReasonDetailDto>>>();
+            services.AddSingleton(GetQuoteReasonHandler);
+            services.RemoveAll<IRequestHandler<UpdateQuoteReasonCommand, ResultDto<UpdateQuoteReasonResponseDto>>>();
+            services.AddSingleton(UpdateQuoteReasonHandler);
+            services.RemoveAll<IRequestHandler<DeleteQuoteReasonCommand, ResultDto<DeleteQuoteReasonResponseDto>>>();
+            services.AddSingleton(DeleteQuoteReasonHandler);
             services.RemoveAll<ITenantRepository>();
             services.AddSingleton(TenantRepository);
             services.RemoveAll<ITenantUserRepository>();

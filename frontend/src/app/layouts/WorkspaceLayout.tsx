@@ -126,6 +126,9 @@ export function WorkspaceLayout() {
           <NavLink to={basePath} end className={tabClassName}>
             Inicio
           </NavLink>
+          <NavLink to={`${basePath}/quote-reasons`} className={tabClassName}>
+            Motivos de cotización
+          </NavLink>
           {workspace.role === 'admin' && (
             <NavLink to={`${basePath}/users`} className={tabClassName}>
               Usuarios

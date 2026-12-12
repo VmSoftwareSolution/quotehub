@@ -21,4 +21,12 @@ public static class ErrorCode
     public const string UserAlreadyInactive = "user.already_inactive";
 
     public const string UserCannotChangeOwnAccess = "user.cannot_change_own_access";
+
+    public const string QuoteReasonNotFound = "quote_reason.not_found";
+
+    public const string QuoteReasonAlreadyInactive = "quote_reason.already_inactive";
+
+    public const string QuoteReasonNameAlreadyRegistered = "quote_reason.name_already_registered";
+
+    public const string QuoteReasonAbbreviationAlreadyRegistered = "quote_reason.abbreviation_already_registered";
 }

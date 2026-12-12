@@ -28,7 +28,10 @@ public static class AuthenticationConfiguration
             .AddPolicy(AuthorizationPolicies.SuperAdmin, policy => policy.RequireRole(RealmRoles.SuperAdmin))
             .AddPolicy(AuthorizationPolicies.TenantAdmin, policy => policy
                 .RequireAuthenticatedUser()
-                .AddRequirements(new TenantRoleRequirement(UserRole.Admin)));
+                .AddRequirements(new TenantRoleRequirement(new HashSet<UserRole> { UserRole.Admin })))
+            .AddPolicy(AuthorizationPolicies.TenantMember, policy => policy
+                .RequireAuthenticatedUser()
+                .AddRequirements(new TenantRoleRequirement(new HashSet<UserRole> { UserRole.Admin, UserRole.Supervisor, UserRole.Vendedor })));
         services.AddScoped<IAuthorizationHandler, TenantRoleAuthorizationHandler>();
 
         return services;
