@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { Sort } from '@/shared/api'
 import { SortableHeader } from '@/shared/ui/SortableHeader'
 import type { TenantSortField, TenantSummary } from '../model/types'
@@ -7,9 +8,10 @@ interface TenantsTableProps {
   tenants: TenantSummary[]
   sort: Sort<TenantSortField>
   onSort: (field: TenantSortField) => void
+  renderActions: (tenant: TenantSummary) => ReactNode
 }
 
-export function TenantsTable({ tenants, sort, onSort }: TenantsTableProps) {
+export function TenantsTable({ tenants, sort, onSort, renderActions }: TenantsTableProps) {
   const header = (field: TenantSortField, label: string) => (
     <SortableHeader label={label} isActive={sort.sortBy === field} sortOrder={sort.sortOrder} onSort={() => onSort(field)} />
   )
@@ -17,11 +19,12 @@ export function TenantsTable({ tenants, sort, onSort }: TenantsTableProps) {
   return (
     <table className="w-full table-fixed text-sm">
       <colgroup>
-        <col className="w-[38%]" />
-        <col className="w-[20%]" />
-        <col className="w-[16%]" />
-        <col className="w-[12%]" />
+        <col className="w-[32%]" />
+        <col className="w-[18%]" />
         <col className="w-[14%]" />
+        <col className="w-[11%]" />
+        <col className="w-[12%]" />
+        <col className="w-[13%]" />
       </colgroup>
       <thead className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
         <tr>
@@ -32,6 +35,9 @@ export function TenantsTable({ tenants, sort, onSort }: TenantsTableProps) {
           </th>
           {header('status', 'Estado')}
           {header('created_at', 'Creado')}
+          <th scope="col" className="px-4 py-3">
+            <span className="sr-only">Acciones</span>
+          </th>
         </tr>
       </thead>
       <tbody className="divide-y divide-slate-100">
@@ -51,6 +57,9 @@ export function TenantsTable({ tenants, sort, onSort }: TenantsTableProps) {
             </td>
             <td className="px-4 py-3">
               <TenantCreatedAt createdAt={tenant.created_at} />
+            </td>
+            <td className="px-4 py-3">
+              <div className="flex items-center justify-end gap-1">{renderActions(tenant)}</div>
             </td>
           </tr>
         ))}

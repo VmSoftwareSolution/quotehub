@@ -9,5 +9,9 @@ public interface ITenantRepository
 
     Task<PagedEntities<TenantEntity>> ListAsync(TenantListCriteria criteria, CancellationToken cancellationToken);
 
+    Task<TenantEntity?> FindByIdAsync(Guid tenantId, CancellationToken cancellationToken);
+
+    Task<PersonType?> FindPersonTypeAsync(Guid tenantId, CancellationToken cancellationToken);
+
     void Add(TenantEntity tenant);
 }

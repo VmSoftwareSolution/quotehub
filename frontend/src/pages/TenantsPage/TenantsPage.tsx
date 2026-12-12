@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { TenantCardList, TenantsListSkeleton, TenantsTable, useTenants, type TenantListFilter } from '@/entities/tenant'
+import { Link, useLocation, useSearchParams } from 'react-router'
+import {
+  TenantCardList,
+  TenantsListSkeleton,
+  TenantsTable,
+  useTenants,
+  type TenantListFilter,
+  type TenantSummary,
+} from '@/entities/tenant'
 import { describeApiError } from '@/shared/api'
 import { cn } from '@/shared/lib/cn'
 import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
+import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { CompactSelect } from '@/shared/ui/CompactSelect'
 import { EmptyState } from '@/shared/ui/EmptyState'
@@ -22,6 +30,8 @@ import {
   toTenantListParams,
   withSortField,
 } from './tenant-list-params'
+import { readNotice } from '@/shared/lib/navigation-notice'
+import { TenantRowActions } from './TenantRowActions'
 
 const typingDelayMs = 250
 
@@ -36,6 +46,8 @@ const createLinkClassName =
 
 export function TenantsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const [notice, setNotice] = useState(() => readNotice(location.state))
   const filter = readTenantListFilter(searchParams)
   const [nameInput, setNameInput] = useState(filter.name)
   const [documentInput, setDocumentInput] = useState(filter.documentNumber)
@@ -63,6 +75,8 @@ export function TenantsPage() {
     applyFilter({ ...filter, name: '', documentNumber: '', isActive: null, page: 1 })
   }
 
+  const renderActions = (tenant: TenantSummary) => <TenantRowActions tenant={tenant} onDeleted={setNotice} />
+
   const result = tenants.data?.results
   const isFiltered = hasActiveFilters(filter)
   const isRefreshing = tenants.isPlaceholderData && tenants.isFetching
@@ -84,6 +98,15 @@ export function TenantsPage() {
           Nuevo espacio de trabajo
         </Link>
       </header>
+
+      {notice && (
+        <div className="mb-4 flex items-start gap-3">
+          <Alert tone="success" title={notice} className="flex-1" />
+          <Button variant="ghost" size="sm" onClick={() => setNotice(null)} aria-label="Cerrar aviso" className="mt-1.5">
+            Cerrar
+          </Button>
+        </div>
+      )}
 
       <section aria-label="Listado de espacios de trabajo" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="space-y-3 border-b border-slate-200 bg-white p-4">
@@ -197,10 +220,15 @@ export function TenantsPage() {
           {result && result.items.length > 0 && (
             <div className={cn('transition-opacity', isRefreshing && 'opacity-60')} aria-busy={isRefreshing}>
               <div className="hidden md:block">
-                <TenantsTable tenants={result.items} sort={filter} onSort={(field) => applyFilter(toggleSort(filter, field))} />
+                <TenantsTable
+                  tenants={result.items}
+                  sort={filter}
+                  onSort={(field) => applyFilter(toggleSort(filter, field))}
+                  renderActions={renderActions}
+                />
               </div>
               <div className="md:hidden">
-                <TenantCardList tenants={result.items} />
+                <TenantCardList tenants={result.items} renderActions={renderActions} />
               </div>
             </div>
           )}

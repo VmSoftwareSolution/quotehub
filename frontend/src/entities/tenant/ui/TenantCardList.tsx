@@ -1,7 +1,13 @@
+import type { ReactNode } from 'react'
 import type { TenantSummary } from '../model/types'
 import { TenantCreatedAt, TenantDocument, TenantIdentity, TenantPdfApproval, TenantStatusBadge } from './TenantParts'
 
-export function TenantCardList({ tenants }: { tenants: TenantSummary[] }) {
+interface TenantCardListProps {
+  tenants: TenantSummary[]
+  renderActions: (tenant: TenantSummary) => ReactNode
+}
+
+export function TenantCardList({ tenants, renderActions }: TenantCardListProps) {
   return (
     <ul className="divide-y divide-slate-100">
       {tenants.map((tenant) => (
@@ -15,6 +21,7 @@ export function TenantCardList({ tenants }: { tenants: TenantSummary[] }) {
             <TenantPdfApproval required={tenant.require_approval_for_pdf} />
             <TenantCreatedAt createdAt={tenant.created_at} />
           </div>
+          <div className="flex items-center justify-end gap-1 border-t border-slate-100 pt-2">{renderActions(tenant)}</div>
         </li>
       ))}
     </ul>

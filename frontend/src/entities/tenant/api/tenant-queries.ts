@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { apiRequest, type PagedResult, type Sort } from '@/shared/api'
-import type { TenantSortField, TenantSummary } from '../model/types'
+import { ApiError, apiRequest, type PagedResult, type Sort } from '@/shared/api'
+import type { TenantDetail, TenantSortField, TenantSummary } from '../model/types'
 
 export interface TenantListFilter extends Sort<TenantSortField> {
   page: number
@@ -13,6 +13,7 @@ export interface TenantListFilter extends Sort<TenantSortField> {
 export const tenantQueryKeys = {
   all: ['tenants'] as const,
   list: (filter: TenantListFilter) => [...tenantQueryKeys.all, 'list', filter] as const,
+  detail: (tenantId: string) => [...tenantQueryKeys.all, 'detail', tenantId] as const,
 }
 
 function toQueryString(filter: TenantListFilter): string {
@@ -40,5 +41,14 @@ export function useTenants(filter: TenantListFilter) {
     queryFn: ({ signal }) =>
       apiRequest<PagedResult<TenantSummary>>(`/api/admin/tenants?${toQueryString(filter)}`, { method: 'GET', signal }),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useTenant(tenantId: string) {
+  return useQuery({
+    queryKey: tenantQueryKeys.detail(tenantId),
+    queryFn: ({ signal }) => apiRequest<TenantDetail>(`/api/admin/tenants/${encodeURIComponent(tenantId)}`, { method: 'GET', signal }),
+    select: (response) => response.results,
+    retry: (failureCount, error) => !(error instanceof ApiError && error.status === 404) && failureCount < 3,
   })
 }

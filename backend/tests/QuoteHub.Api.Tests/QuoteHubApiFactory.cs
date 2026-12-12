@@ -11,8 +11,15 @@ using QuoteHub.Application.Common.Pagination;
 using QuoteHub.Application.Common.Responses;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.DeleteTenant.Commands;
+using QuoteHub.Application.Features.Tenants.DeleteTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.GetTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.GetTenant.Queries;
 using QuoteHub.Application.Features.Tenants.ListTenants.Dtos;
 using QuoteHub.Application.Features.Tenants.ListTenants.Queries;
+using QuoteHub.Application.Features.Tenants.UpdateTenant.Commands;
+using QuoteHub.Application.Features.Tenants.UpdateTenant.Dtos;
+using QuoteHub.Application.Interfaces;
 
 namespace QuoteHub.Api.Tests;
 
@@ -23,6 +30,17 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
 
     public IRequestHandler<ListTenantsQuery, ResultDto<PagedResultDto<TenantSummaryDto>>> ListTenantsHandler { get; } =
         Substitute.For<IRequestHandler<ListTenantsQuery, ResultDto<PagedResultDto<TenantSummaryDto>>>>();
+
+    public IRequestHandler<GetTenantQuery, ResultDto<TenantDetailDto>> GetTenantHandler { get; } =
+        Substitute.For<IRequestHandler<GetTenantQuery, ResultDto<TenantDetailDto>>>();
+
+    public IRequestHandler<UpdateTenantCommand, ResultDto<UpdateTenantResponseDto>> UpdateTenantHandler { get; } =
+        Substitute.For<IRequestHandler<UpdateTenantCommand, ResultDto<UpdateTenantResponseDto>>>();
+
+    public IRequestHandler<DeleteTenantCommand, ResultDto<DeleteTenantResponseDto>> DeleteTenantHandler { get; } =
+        Substitute.For<IRequestHandler<DeleteTenantCommand, ResultDto<DeleteTenantResponseDto>>>();
+
+    public ITenantRepository TenantRepository { get; } = Substitute.For<ITenantRepository>();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -46,6 +64,14 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(CreateTenantHandler);
             services.RemoveAll<IRequestHandler<ListTenantsQuery, ResultDto<PagedResultDto<TenantSummaryDto>>>>();
             services.AddSingleton(ListTenantsHandler);
+            services.RemoveAll<IRequestHandler<GetTenantQuery, ResultDto<TenantDetailDto>>>();
+            services.AddSingleton(GetTenantHandler);
+            services.RemoveAll<IRequestHandler<UpdateTenantCommand, ResultDto<UpdateTenantResponseDto>>>();
+            services.AddSingleton(UpdateTenantHandler);
+            services.RemoveAll<IRequestHandler<DeleteTenantCommand, ResultDto<DeleteTenantResponseDto>>>();
+            services.AddSingleton(DeleteTenantHandler);
+            services.RemoveAll<ITenantRepository>();
+            services.AddSingleton(TenantRepository);
         });
     }
 

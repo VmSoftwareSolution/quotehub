@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { CreateTenantPage } from '@/pages/CreateTenantPage'
+import { EditTenantPage } from '@/pages/EditTenantPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { TenantsPage } from '@/pages/TenantsPage'
@@ -29,6 +30,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole role="super_admin">
             <CreateTenantPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'admin/tenants/:tenantId/edit',
+        element: (
+          <RequireRole role="super_admin">
+            <EditTenantPage />
           </RequireRole>
         ),
       },

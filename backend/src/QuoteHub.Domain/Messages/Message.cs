@@ -12,6 +12,11 @@ public static class Message
 
     public const string TenantCreated = "El espacio de trabajo se creó correctamente.";
     public const string TenantsListed = "Espacios de trabajo consultados correctamente.";
+    public const string TenantRetrieved = "Espacio de trabajo consultado correctamente.";
+    public const string TenantUpdated = "El espacio de trabajo se actualizó correctamente.";
+    public const string TenantDeleted = "El espacio de trabajo se eliminó correctamente y sus usuarios ya no pueden ingresar.";
+    public const string TenantNotFound = "El espacio de trabajo no existe.";
+    public const string TenantAlreadyInactive = "El espacio de trabajo ya está inactivo.";
     public const string TenantSortByInvalid = "Solo se puede ordenar por name, document_number, status o created_at.";
     public const string TenantDocumentNumberFilterInvalid = "La identificación solo admite dígitos.";
     public const string TenantDocumentAlreadyRegistered = "La identificación ya está registrada en otro espacio de trabajo.";
@@ -22,7 +27,10 @@ public static class Message
     public const string TenantVerificationDigitRequired = "El dígito de verificación es obligatorio para un NIT.";
     public const string TenantVerificationDigitInvalid = "El dígito de verificación no corresponde al NIT.";
     public const string TenantVerificationDigitNotAllowed = "Una persona natural no lleva dígito de verificación.";
+    public const string TenantNitLengthInvalid = "El NIT debe tener exactamente 9 dígitos, sin el dígito de verificación.";
+    public const string CcLengthInvalid = "La cédula debe tener entre 6 y 10 dígitos.";
     public const string TenantRutRequired = "El RUT no puede estar vacío.";
+    public const string TenantRutInvalid = "El RUT debe tener 9 o 10 dígitos, sin puntos, espacios ni guiones.";
     public const string TenantRutsTooMany = "Se pueden registrar máximo 10 RUT.";
     public const string TenantRutsDuplicated = "No se puede registrar el mismo RUT más de una vez.";
 

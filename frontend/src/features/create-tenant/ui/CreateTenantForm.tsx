@@ -1,12 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, useWatch, type FieldPath } from 'react-hook-form'
-import { calculateNitVerificationDigit, isNitCandidate } from '@/entities/tenant'
+import {
+  calculateNitVerificationDigit,
+  isNitCandidate,
+  maxCcLength,
+  nitLength,
+  RutsField,
+  toRutFieldPath,
+} from '@/entities/tenant'
 import { ApiError, describeApiError } from '@/shared/api'
 import { generatePassword } from '@/shared/lib/generate-password'
 import { Alert } from '@/shared/ui/Alert'
 import { Button } from '@/shared/ui/Button'
 import { CheckboxField } from '@/shared/ui/CheckboxField'
+import { FormSection } from '@/shared/ui/FormSection'
 import { RadioCard } from '@/shared/ui/RadioCard'
 import { TextField } from '@/shared/ui/TextField'
 import { useCreateTenant } from '../api/create-tenant'
@@ -18,8 +26,6 @@ import {
 } from '../model/create-tenant-schema'
 import { toCreateTenantRequest } from '../model/to-create-tenant-request'
 import { CreateTenantSuccess } from './CreateTenantSuccess'
-import { RutsField } from './RutsField'
-import { FormSection } from './FormSection'
 
 type FormField = FieldPath<CreateTenantFormInput>
 
@@ -37,14 +43,8 @@ const formFields = new Set<string>([
   'admin.temporary_password',
 ])
 
-const rutItemKey = /^ruts\[(\d+)\]$/
-
 function toFormField(key: string): FormField | undefined {
-  const rutItem = rutItemKey.exec(key)
-  if (rutItem) {
-    return `ruts.${Number(rutItem[1])}.value`
-  }
-  return formFields.has(key) ? (key as FormField) : undefined
+  return toRutFieldPath(key) ?? (formFields.has(key) ? (key as FormField) : undefined)
 }
 
 const conflictFieldByCode: Record<string, FormField> = {
@@ -75,7 +75,7 @@ export function CreateTenantForm() {
 
   const isJuridica = useWatch({ control, name: 'person_type' }) === 'juridica'
   const documentNumber = useWatch({ control, name: 'document_number' }).trim()
-  const suggestedDigit = isJuridica && isNitCandidate(documentNumber) ? calculateNitVerificationDigit(documentNumber) : null
+  const suggestedDigit = isJuridica && isNitCandidate(documentNumber) && documentNumber.length === nitLength ? calculateNitVerificationDigit(documentNumber) : null
 
   function applyServerErrors(error: unknown) {
     if (!(error instanceof ApiError)) {
@@ -178,7 +178,8 @@ export function CreateTenantForm() {
           label={isJuridica ? 'NIT' : 'Número de cédula'}
           required
           inputMode="numeric"
-          hint={isJuridica ? 'Sin dígito de verificación.' : 'Sin puntos ni espacios.'}
+          maxLength={isJuridica ? nitLength : maxCcLength}
+          hint={isJuridica ? `${nitLength} dígitos, sin dígito de verificación.` : 'Entre 6 y 10 dígitos, sin puntos ni espacios.'}
           className={isJuridica ? 'sm:col-span-4' : 'sm:col-span-6'}
           error={errors.document_number?.message}
           {...register('document_number')}
@@ -205,7 +206,12 @@ export function CreateTenantForm() {
             {...register('verification_digit')}
           />
         )}
-        <RutsField control={control} register={register} errors={errors} />
+        <RutsField
+          control={control}
+          register={register}
+          listError={errors.ruts?.message}
+          itemError={(index) => errors.ruts?.[index]?.value?.message}
+        />
         <div className="sm:col-span-6">
           <CheckboxField
             label="Exigir aprobación para descargar el PDF"
@@ -240,7 +246,8 @@ export function CreateTenantForm() {
           label="Cédula"
           required={isJuridica}
           inputMode="numeric"
-          hint={isJuridica ? undefined : 'Opcional.'}
+          maxLength={maxCcLength}
+          hint={isJuridica ? 'Entre 6 y 10 dígitos.' : 'Opcional. Entre 6 y 10 dígitos.'}
           className="sm:col-span-3"
           error={errors.admin?.document_number?.message}
           {...register('admin.document_number')}

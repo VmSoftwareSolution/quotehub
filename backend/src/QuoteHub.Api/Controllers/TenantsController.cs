@@ -7,8 +7,14 @@ using QuoteHub.Application.Common.Pagination;
 using QuoteHub.Application.Common.Responses;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.DeleteTenant.Commands;
+using QuoteHub.Application.Features.Tenants.DeleteTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.GetTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.GetTenant.Queries;
 using QuoteHub.Application.Features.Tenants.ListTenants.Dtos;
 using QuoteHub.Application.Features.Tenants.ListTenants.Queries;
+using QuoteHub.Application.Features.Tenants.UpdateTenant.Commands;
+using QuoteHub.Application.Features.Tenants.UpdateTenant.Dtos;
 
 namespace QuoteHub.Api.Controllers;
 
@@ -40,4 +46,36 @@ public sealed class TenantsController(ISender sender) : ApiControllerBase(sender
     [ProducesResponseType<HttpValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<Ok<ResultDto<PagedResultDto<TenantSummaryDto>>>> List([FromQuery] ListTenantsRequestDto request, CancellationToken cancellationToken)
         => TypedResults.Ok(await Sender.Send(new ListTenantsQuery(request), cancellationToken));
+
+    [HttpGet("{tenantId:guid}")]
+    [EndpointSummary("Consultar un tenant")]
+    [EndpointDescription("Detalle de un espacio de trabajo, incluidos sus RUT. Exclusivo del rol super_admin.")]
+    [ProducesResponseType<ResultDto<TenantDetailDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<Ok<ResultDto<TenantDetailDto>>> Get(Guid tenantId, CancellationToken cancellationToken)
+        => TypedResults.Ok(await Sender.Send(new GetTenantQuery(tenantId), cancellationToken));
+
+    [HttpPut("{tenantId:guid}")]
+    [EndpointSummary("Actualizar un tenant")]
+    [EndpointDescription(
+        "Actualiza nombre visible, razón social, RUT, exigencia de aprobación del PDF y estado de un espacio de trabajo. " +
+        "El tipo de persona y la identificación no se pueden cambiar. Al desactivarlo se deshabilitan sus usuarios en " +
+        "Keycloak y al activarlo se habilitan de nuevo. Exclusivo del rol super_admin.")]
+    [ProducesResponseType<ResultDto<UpdateTenantResponseDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<HttpValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<Ok<ResultDto<UpdateTenantResponseDto>>> Update(Guid tenantId, UpdateTenantRequestDto request, CancellationToken cancellationToken)
+        => TypedResults.Ok(await Sender.Send(new UpdateTenantCommand(tenantId, request), cancellationToken));
+
+    [HttpDelete("{tenantId:guid}")]
+    [EndpointSummary("Eliminar un tenant (borrado lógico)")]
+    [EndpointDescription(
+        "Marca el espacio de trabajo como inactivo y deshabilita a sus usuarios en Keycloak, cerrando sus sesiones. " +
+        "No borra datos: el tenant sigue en el listado como inactivo y se puede reactivar con la actualización. " +
+        "Exclusivo del rol super_admin.")]
+    [ProducesResponseType<ResultDto<DeleteTenantResponseDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<Ok<ResultDto<DeleteTenantResponseDto>>> Delete(Guid tenantId, CancellationToken cancellationToken)
+        => TypedResults.Ok(await Sender.Send(new DeleteTenantCommand(tenantId), cancellationToken));
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using QuoteHub.Application.Interfaces;
 using QuoteHub.Domain.Enums;
 using QuoteHub.Domain.Exceptions;
@@ -58,6 +59,53 @@ internal sealed class KeycloakIdentityProvider(HttpClient httpClient) : IIdentit
         if (response.StatusCode != HttpStatusCode.NotFound)
         {
             response.EnsureSuccessStatusCode();
+        }
+    }
+
+    public async Task SetUsersEnabledAsync(IReadOnlyList<string> identityIds, bool enabled, CancellationToken cancellationToken)
+    {
+        var switched = new List<string>();
+
+        try
+        {
+            foreach (var identityId in identityIds)
+            {
+                await SetUserEnabledAsync(identityId, enabled, cancellationToken);
+                switched.Add(identityId);
+            }
+        }
+        catch
+        {
+            foreach (var identityId in switched)
+            {
+                await SetUserEnabledAsync(identityId, !enabled, CancellationToken.None);
+            }
+
+            throw;
+        }
+    }
+
+    private async Task SetUserEnabledAsync(string identityId, bool enabled, CancellationToken cancellationToken)
+    {
+        using var current = await _httpClient.GetAsync($"users/{identityId}", cancellationToken);
+        if (current.StatusCode == HttpStatusCode.NotFound)
+        {
+            return;
+        }
+
+        current.EnsureSuccessStatusCode();
+
+        var representation = await current.Content.ReadFromJsonAsync<JsonObject>(cancellationToken)
+            ?? throw new InvalidOperationException($"Keycloak returned an empty representation for user '{identityId}'.");
+        representation["enabled"] = enabled;
+
+        using var updated = await _httpClient.PutAsJsonAsync($"users/{identityId}", representation, cancellationToken);
+        updated.EnsureSuccessStatusCode();
+
+        if (!enabled)
+        {
+            using var loggedOut = await _httpClient.PostAsync($"users/{identityId}/logout", null, cancellationToken);
+            loggedOut.EnsureSuccessStatusCode();
         }
     }
 

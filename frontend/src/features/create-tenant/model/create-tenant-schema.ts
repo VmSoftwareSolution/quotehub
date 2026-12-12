@@ -1,10 +1,16 @@
 import { z } from 'zod'
-import { calculateNitVerificationDigit, isNitCandidate } from '@/entities/tenant'
+import {
+  addDuplicatedRutIssues,
+  calculateNitVerificationDigit,
+  ccLengthMessage,
+  isValidCcLength,
+  nitLength,
+  nitLengthMessage,
+  rutsSchema,
+} from '@/entities/tenant'
 
 const digitsOnly = /^[0-9]+$/
 const digitsMessage = 'Solo números, sin puntos, espacios ni guiones.'
-
-export const maxRuts = 10
 
 export const createTenantSchema = z
   .object({
@@ -18,9 +24,7 @@ export const createTenantSchema = z
       .max(15, 'Máximo 15 dígitos.')
       .regex(digitsOnly, digitsMessage),
     verification_digit: z.string().trim(),
-    ruts: z
-      .array(z.object({ value: z.string().trim().max(20, 'Máximo 20 caracteres.') }))
-      .max(maxRuts, `Se pueden registrar máximo ${maxRuts} RUT.`),
+    ruts: rutsSchema,
     require_approval_for_pdf: z.boolean(),
     admin: z.object({
       document_number: z
@@ -39,20 +43,23 @@ export const createTenantSchema = z
     }),
   })
   .superRefine((values, ctx) => {
-    const seen = new Set<string>()
-    values.ruts.forEach(({ value }, index) => {
-      const rut = value.trim().toLowerCase()
-      if (rut === '') {
-        return
-      }
-      if (seen.has(rut)) {
-        ctx.addIssue({ code: 'custom', path: ['ruts', index, 'value'], message: 'No se puede registrar el mismo RUT más de una vez.' })
-      }
-      seen.add(rut)
-    })
+    addDuplicatedRutIssues(values.ruts, ctx)
+
+    const documentNumber = values.document_number.trim()
+    const isDigits = digitsOnly.test(documentNumber)
+    const adminDocumentNumber = values.admin.document_number.trim()
+    if (adminDocumentNumber !== '' && digitsOnly.test(adminDocumentNumber) && !isValidCcLength(adminDocumentNumber)) {
+      ctx.addIssue({ code: 'custom', path: ['admin', 'document_number'], message: ccLengthMessage })
+    }
 
     if (values.person_type !== 'juridica') {
+      if (isDigits && !isValidCcLength(documentNumber)) {
+        ctx.addIssue({ code: 'custom', path: ['document_number'], message: ccLengthMessage })
+      }
       return
+    }
+    if (isDigits && documentNumber.length !== nitLength) {
+      ctx.addIssue({ code: 'custom', path: ['document_number'], message: nitLengthMessage })
     }
     if (values.legal_name.trim() === '') {
       ctx.addIssue({ code: 'custom', path: ['legal_name'], message: 'La razón social es obligatoria para una persona jurídica.' })
@@ -63,7 +70,7 @@ export const createTenantSchema = z
       ctx.addIssue({ code: 'custom', path: ['verification_digit'], message: 'El dígito de verificación es obligatorio para un NIT.' })
     } else if (!/^[0-9]$/.test(digit)) {
       ctx.addIssue({ code: 'custom', path: ['verification_digit'], message: 'Debe ser un solo dígito (0 a 9).' })
-    } else if (isNitCandidate(values.document_number.trim()) && calculateNitVerificationDigit(values.document_number.trim()) !== Number(digit)) {
+    } else if (isDigits && documentNumber.length === nitLength && calculateNitVerificationDigit(documentNumber) !== Number(digit)) {
       ctx.addIssue({ code: 'custom', path: ['verification_digit'], message: 'El dígito de verificación no corresponde al NIT.' })
     }
 

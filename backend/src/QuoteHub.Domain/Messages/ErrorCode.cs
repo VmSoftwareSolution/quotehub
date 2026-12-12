@@ -6,5 +6,9 @@ public static class ErrorCode
 
     public const string TenantDocumentAlreadyRegistered = "tenant.document_already_registered";
 
+    public const string TenantNotFound = "tenant.not_found";
+
+    public const string TenantAlreadyInactive = "tenant.already_inactive";
+
     public const string UserEmailAlreadyRegistered = "user.email_already_registered";
 }

@@ -1,4 +1,4 @@
-import { documentTypeByPersonType } from '@/entities/tenant'
+import { documentTypeByPersonType, toRutList } from '@/entities/tenant'
 import type { CreateTenantRequest } from '../api/create-tenant'
 import type { CreateTenantFormValues } from './create-tenant-schema'
 
@@ -17,7 +17,7 @@ export function toCreateTenantRequest(values: CreateTenantFormValues): CreateTen
     document_type: documentTypeByPersonType[values.person_type],
     document_number: values.document_number,
     verification_digit: isJuridica && values.verification_digit !== '' ? Number(values.verification_digit) : null,
-    ruts: values.ruts.map(({ value }) => value.trim()).filter((rut) => rut !== ''),
+    ruts: toRutList(values.ruts),
     require_approval_for_pdf: values.require_approval_for_pdf,
     admin: {
       document_number: nullIfBlank(values.admin.document_number),

@@ -25,4 +25,8 @@ export interface TenantSummary {
   created_at: string
 }
 
+export interface TenantDetail extends TenantSummary {
+  ruts: string[]
+}
+
 export type TenantSortField = 'name' | 'document_number' | 'status' | 'created_at'

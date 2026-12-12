@@ -32,6 +32,15 @@ internal sealed class TenantRepository(QuoteHubDbContext dbContext, SensitiveDat
             : ListInDatabaseAsync(tenants, criteria, cancellationToken);
     }
 
+    public Task<TenantEntity?> FindByIdAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        _dbContext.Tenants.Include(t => t.Ruts).SingleOrDefaultAsync(t => t.Id == tenantId, cancellationToken);
+
+    public Task<PersonType?> FindPersonTypeAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        _dbContext.Tenants
+            .Where(t => t.Id == tenantId)
+            .Select(t => (PersonType?)t.PersonType)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public void Add(TenantEntity tenant) => _dbContext.Tenants.Add(tenant);
 
     private static bool NeedsDecryptedDocuments(TenantListCriteria criteria) =>
