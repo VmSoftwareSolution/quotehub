@@ -22,6 +22,7 @@ export interface CreateTenantRequest {
 export interface CreateTenantResponse {
   tenant_id: string
   admin_user_id: string
+  admin_has_existing_account: boolean
 }
 
 export function useCreateTenant() {

@@ -29,7 +29,8 @@ internal sealed class TenantUserConfiguration(EncryptedStringConverter encrypted
             .HasForeignKey(u => u.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(u => u.Email).IsUnique().HasDatabaseName(UniqueConstraints.UserEmail);
-        builder.HasIndex(u => u.IdentityId).IsUnique();
+        builder.HasIndex(u => new { u.TenantId, u.Email }).IsUnique().HasDatabaseName(UniqueConstraints.UserTenantEmail);
+        builder.HasIndex(u => new { u.TenantId, u.IdentityId }).IsUnique().HasDatabaseName(UniqueConstraints.UserTenantIdentity);
+        builder.HasIndex(u => u.IdentityId);
     }
 }

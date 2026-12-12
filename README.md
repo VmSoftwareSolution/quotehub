@@ -68,7 +68,7 @@ Una tabla nueva es un `0xx_<tabla>.sql`; sus constraints, índices y comentarios
 que corren después de todas las tablas. Todo cambio de SQL va acompañado del cambio en la configuración de EF: `DatabaseScriptsTests` falla si una columna o índice único del modelo no está en los scripts.
 
 El realm (`infra/keycloak/quotehub-realm.json`) trae los roles `super_admin`, `admin`, `supervisor` y `vendedor`,
-el client público `quotehub-web` (emite `roles`, `tenant_id` y la audiencia `quotehub-api`), el client confidencial
+el client público `quotehub-web` (emite `roles` y la audiencia `quotehub-api`), el client confidencial
 `quotehub-backend` cuyo service account administra usuarios, y el usuario `superadmin`. Las contraseñas y el secret
 salen de `.env`. El import solo corre si el realm no existe: si cambias el JSON, recrea el contenedor de Keycloak.
 
@@ -110,7 +110,7 @@ Para autenticarte, pega en **Authorize** un access token del realm `quotehub` (c
 - **Datos sensibles cifrados**: `document_number` (tenants y users) y `rut` se guardan con AES-256-GCM
   (`Infrastructure/Security/SensitiveDataProtector`) mediante un value converter de EF; el resto del código ve el valor
   en claro. Como ese cifrado no sirve para buscar, la unicidad y la búsqueda del documento del tenant usan
-  `document_hash` (HMAC-SHA256). Keycloak solo recibe correo, nombre y `tenant_id`; nunca la cédula.
+  `document_hash` (HMAC-SHA256). Keycloak solo recibe correo, nombre y rol; nunca la cédula.
 
 ### Crear un tenant (HU-00)
 

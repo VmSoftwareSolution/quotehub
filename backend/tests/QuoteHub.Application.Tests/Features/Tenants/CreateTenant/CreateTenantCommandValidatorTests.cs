@@ -87,6 +87,7 @@ public class CreateTenantCommandValidatorTests
             { juridica with { Tenant = juridica.Tenant with { VerificationDigit = 5 } }, "verification_digit", Message.TenantVerificationDigitInvalid },
             { juridica with { Tenant = juridica.Tenant with { Admin = juridica.Tenant.Admin with { DocumentNumber = null } } }, "admin.document_number", Message.UserAdminDocumentNumberRequired },
             { juridica with { Tenant = juridica.Tenant with { Admin = juridica.Tenant.Admin with { FullName = " " } } }, "admin.full_name", Message.UserAdminFullNameRequired },
+            { juridica with { Tenant = juridica.Tenant with { Admin = juridica.Tenant.Admin with { TemporaryPassword = "Carlos@Acme.co" } } }, "admin.temporary_password", Message.UserTemporaryPasswordEqualsEmail },
             { natural with { Tenant = natural.Tenant with { DocumentType = DocumentType.NIT } }, "document_type", Message.TenantNaturalRequiresCc },
             { natural with { Tenant = natural.Tenant with { LegalName = "Ana S.A.S." } }, "legal_name", Message.TenantLegalNameNotAllowed },
             { natural with { Tenant = natural.Tenant with { VerificationDigit = 3 } }, "verification_digit", Message.TenantVerificationDigitNotAllowed },

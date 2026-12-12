@@ -25,6 +25,8 @@ public class DeleteTenantCommandHandlerTests
         _admin = TenantEntities.Admin(_tenant, AdminIdentityId);
         _tenantRepository.FindByIdAsync(_tenant.Id, Arg.Any<CancellationToken>()).Returns(_tenant);
         _userRepository.ListByTenantAsync(_tenant.Id, Arg.Any<CancellationToken>()).Returns([_admin]);
+        _userRepository.ListIdentitiesActiveInOtherTenantsAsync(_tenant.Id, Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns([]);
 
         _handler = new DeleteTenantCommandHandler(_tenantRepository, _userRepository, _unitOfWork, _identityProvider);
     }
@@ -103,5 +105,20 @@ public class DeleteTenantCommandHandlerTests
 
         await _identityProvider.Received(1).SetUsersEnabledAsync(
             Arg.Is<IReadOnlyList<string>>(ids => ids.SequenceEqual(new[] { AdminIdentityId })), true, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Handle_UserActiveInAnotherTenant_KeepsTheAccountEnabled()
+    {
+        _userRepository.ListIdentitiesActiveInOtherTenantsAsync(
+                _tenant.Id, Arg.Is<IReadOnlyList<string>>(ids => ids.SequenceEqual(new[] { AdminIdentityId })), Arg.Any<CancellationToken>())
+            .Returns([AdminIdentityId]);
+
+        await _handler.Handle(new DeleteTenantCommand(_tenant.Id), CancellationToken.None);
+
+        await _identityProvider.DidNotReceiveWithAnyArgs().SetUsersEnabledAsync(default!, default, default);
+        Assert.False(_tenant.IsActive);
+        Assert.False(_admin.IsActive);
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 }

@@ -19,6 +19,10 @@ using QuoteHub.Application.Features.Tenants.ListTenants.Dtos;
 using QuoteHub.Application.Features.Tenants.ListTenants.Queries;
 using QuoteHub.Application.Features.Tenants.UpdateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.UpdateTenant.Dtos;
+using QuoteHub.Application.Features.Users.RegisterSignIn.Commands;
+using QuoteHub.Application.Features.Users.RegisterSignIn.Dtos;
+using QuoteHub.Application.Features.Workspaces.ListMyWorkspaces.Dtos;
+using QuoteHub.Application.Features.Workspaces.ListMyWorkspaces.Queries;
 using QuoteHub.Application.Interfaces;
 
 namespace QuoteHub.Api.Tests;
@@ -39,6 +43,12 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
 
     public IRequestHandler<DeleteTenantCommand, ResultDto<DeleteTenantResponseDto>> DeleteTenantHandler { get; } =
         Substitute.For<IRequestHandler<DeleteTenantCommand, ResultDto<DeleteTenantResponseDto>>>();
+
+    public IRequestHandler<ListMyWorkspacesQuery, ResultDto<IReadOnlyList<WorkspaceDto>>> ListMyWorkspacesHandler { get; } =
+        Substitute.For<IRequestHandler<ListMyWorkspacesQuery, ResultDto<IReadOnlyList<WorkspaceDto>>>>();
+
+    public IRequestHandler<RegisterSignInCommand, ResultDto<RegisterSignInResponseDto>> RegisterSignInHandler { get; } =
+        Substitute.For<IRequestHandler<RegisterSignInCommand, ResultDto<RegisterSignInResponseDto>>>();
 
     public ITenantRepository TenantRepository { get; } = Substitute.For<ITenantRepository>();
 
@@ -70,6 +80,10 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(UpdateTenantHandler);
             services.RemoveAll<IRequestHandler<DeleteTenantCommand, ResultDto<DeleteTenantResponseDto>>>();
             services.AddSingleton(DeleteTenantHandler);
+            services.RemoveAll<IRequestHandler<ListMyWorkspacesQuery, ResultDto<IReadOnlyList<WorkspaceDto>>>>();
+            services.AddSingleton(ListMyWorkspacesHandler);
+            services.RemoveAll<IRequestHandler<RegisterSignInCommand, ResultDto<RegisterSignInResponseDto>>>();
+            services.AddSingleton(RegisterSignInHandler);
             services.RemoveAll<ITenantRepository>();
             services.AddSingleton(TenantRepository);
         });
@@ -79,6 +93,13 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
     {
         var client = CreateClient();
         client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, roles);
+        return client;
+    }
+
+    public HttpClient CreateClientFor(string subject, string roles)
+    {
+        var client = CreateClientWithRoles(roles);
+        client.DefaultRequestHeaders.Add(TestAuthHandler.SubjectHeader, subject);
         return client;
     }
 }

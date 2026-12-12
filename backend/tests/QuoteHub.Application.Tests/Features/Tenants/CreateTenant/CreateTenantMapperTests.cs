@@ -1,4 +1,5 @@
 using QuoteHub.Application.Features.Tenants.CreateTenant.Mappers;
+using QuoteHub.Application.Interfaces;
 using QuoteHub.Domain.Enums;
 
 namespace QuoteHub.Application.Tests.Features.Tenants.CreateTenant;
@@ -6,6 +7,7 @@ namespace QuoteHub.Application.Tests.Features.Tenants.CreateTenant;
 public class CreateTenantMapperTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 12, 10, 0, 0, TimeSpan.Zero);
+    private static readonly ProvisionedIdentity NewAccount = new("kc-123", IsNew: true, WasDisabled: false);
 
     [Fact]
     public void ToTenantEntity_CopiesFieldsAndCreatesActiveTenant()
@@ -51,12 +53,12 @@ public class CreateTenantMapperTests
     }
 
     [Fact]
-    public void ToInitialAdminEntity_IsActiveAdminThatMustChangePassword()
+    public void ToInitialAdminEntity_NewAccount_IsActiveAdminThatMustChangePassword()
     {
         var dto = CreateTenantCommands.Juridica().Tenant;
         var tenant = dto.ToTenantEntity(Now);
 
-        var admin = (dto.Admin with { Email = " Carlos@Acme.CO " }).ToInitialAdminEntity(tenant, "kc-123", Now);
+        var admin = (dto.Admin with { Email = " Carlos@Acme.CO " }).ToInitialAdminEntity(tenant, NewAccount, Now);
 
         Assert.Equal(tenant.Id, admin.TenantId);
         Assert.Equal("kc-123", admin.IdentityId);
@@ -74,10 +76,37 @@ public class CreateTenantMapperTests
     {
         var dto = CreateTenantCommands.Natural().Tenant;
 
-        var admin = dto.Admin.ToInitialAdminEntity(dto.ToTenantEntity(Now), "kc-123", Now);
+        var admin = dto.Admin.ToInitialAdminEntity(dto.ToTenantEntity(Now), NewAccount, Now);
 
         Assert.Equal("1020304050", admin.DocumentNumber);
         Assert.Equal("Ana Pérez", admin.FullName);
+    }
+
+    [Fact]
+    public void ToInitialAdminEntity_ExistingAccount_KeepsItsPasswordWithoutPendingChange()
+    {
+        var dto = CreateTenantCommands.Juridica().Tenant;
+
+        var admin = dto.Admin.ToInitialAdminEntity(dto.ToTenantEntity(Now), new ProvisionedIdentity("kc-123", IsNew: false, WasDisabled: false), Now);
+
+        Assert.Equal("kc-123", admin.IdentityId);
+        Assert.False(admin.MustChangePassword);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void ToResult_TellsWhetherTheAdminAlreadyHadAnAccount(bool isNew, bool expectedExistingAccount)
+    {
+        var dto = CreateTenantCommands.Juridica().Tenant;
+        var tenant = dto.ToTenantEntity(Now);
+        var identity = new ProvisionedIdentity("kc-123", isNew, WasDisabled: false);
+        var admin = dto.Admin.ToInitialAdminEntity(tenant, identity, Now);
+
+        var result = CreateTenantMapper.ToResult(tenant, admin, identity);
+
+        Assert.Equal(expectedExistingAccount, result.Results.AdminHasExistingAccount);
+        Assert.Equal(admin.Id, result.Results.AdminUserId);
     }
 
     [Fact]
@@ -88,7 +117,6 @@ public class CreateTenantMapperTests
 
         var identityUser = (dto.Admin with { Email = " Ana@Correo.CO " }).ToNewIdentityUser(tenant);
 
-        Assert.Equal(tenant.Id, identityUser.TenantId);
         Assert.Equal("ana@correo.co", identityUser.Email);
         Assert.Equal("Ana Pérez", identityUser.FullName);
         Assert.Equal("Temporal123*", identityUser.TemporaryPassword);

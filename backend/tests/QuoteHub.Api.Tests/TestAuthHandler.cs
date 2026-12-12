@@ -14,6 +14,8 @@ internal sealed class TestAuthHandler(
 {
     public const string SchemeName = "Test";
     public const string RolesHeader = "X-Test-Roles";
+    public const string SubjectHeader = "X-Test-Subject";
+    public const string DefaultSubject = "test-subject";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -25,7 +27,8 @@ internal sealed class TestAuthHandler(
         var claims = roles.ToString()
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(role => new Claim(RealmRoles.ClaimType, role))
-            .Append(new Claim("preferred_username", "test-user"));
+            .Append(new Claim("preferred_username", "test-user"))
+            .Append(new Claim("sub", Request.Headers.TryGetValue(SubjectHeader, out var subject) ? subject.ToString() : DefaultSubject));
         var identity = new ClaimsIdentity(claims, SchemeName, "preferred_username", RealmRoles.ClaimType);
 
         return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName)));

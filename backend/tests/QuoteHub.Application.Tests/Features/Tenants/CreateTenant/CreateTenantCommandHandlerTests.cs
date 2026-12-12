@@ -21,7 +21,8 @@ public class CreateTenantCommandHandlerTests
 
     public CreateTenantCommandHandlerTests()
     {
-        _identityProvider.CreateUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>()).Returns(IdentityId);
+        _identityProvider.ProvisionUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
+            .Returns(new ProvisionedIdentity(IdentityId, IsNew: true, WasDisabled: false));
 
         _handler = new CreateTenantCommandHandler(
             _tenantRepository,
@@ -49,16 +50,16 @@ public class CreateTenantCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_Juridica_CreatesIdentityWithTemporaryPasswordAndTenant()
+    public async Task Handle_Juridica_ProvisionsIdentityWithTemporaryPassword()
     {
         var command = CreateTenantCommands.Juridica();
 
         var result = await _handler.Handle(command, CancellationToken.None);
 
-        await _identityProvider.Received(1).CreateUserAsync(
+        Assert.False(result.Results.AdminHasExistingAccount);
+        await _identityProvider.Received(1).ProvisionUserAsync(
             Arg.Is<NewIdentityUser>(u =>
-                u.TenantId == result.Results.TenantId
-                && u.Email == "carlos@acme.co"
+                u.Email == "carlos@acme.co"
                 && u.FullName == "Carlos Gómez"
                 && u.TemporaryPassword == command.Tenant.Admin.TemporaryPassword
                 && u.Role == UserRole.Admin),
@@ -81,14 +82,14 @@ public class CreateTenantCommandHandlerTests
         var exception = await Assert.ThrowsAsync<ConflictException>(() => _handler.Handle(CreateTenantCommands.Juridica(), CancellationToken.None));
 
         Assert.Equal(ErrorCode.TenantDocumentAlreadyRegistered, exception.Code);
-        await _identityProvider.DidNotReceiveWithAnyArgs().CreateUserAsync(default!, default);
+        await _identityProvider.DidNotReceiveWithAnyArgs().ProvisionUserAsync(default!, default);
         await _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(default);
     }
 
     [Fact]
     public async Task Handle_EmailTakenInIdentityProvider_PropagatesConflictWithoutPersisting()
     {
-        _identityProvider.CreateUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
+        _identityProvider.ProvisionUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new ConflictException(ErrorCode.UserEmailAlreadyRegistered, Message.UserEmailAlreadyRegistered));
 
         await Assert.ThrowsAsync<ConflictException>(() => _handler.Handle(CreateTenantCommands.Juridica(), CancellationToken.None));
@@ -100,7 +101,7 @@ public class CreateTenantCommandHandlerTests
     [Fact]
     public async Task Handle_IdentityProviderFails_PropagatesWithoutPersisting()
     {
-        _identityProvider.CreateUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
+        _identityProvider.ProvisionUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new HttpRequestException("keycloak down"));
 
         await Assert.ThrowsAsync<HttpRequestException>(() => _handler.Handle(CreateTenantCommands.Juridica(), CancellationToken.None));
@@ -139,5 +140,45 @@ public class CreateTenantCommandHandlerTests
 
         Assert.Equal(ErrorCode.TenantDocumentAlreadyRegistered, exception.Code);
         await _identityProvider.Received(1).DeleteUserAsync(IdentityId, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Handle_AdminAlreadyHasAccount_LinksItWithoutPendingPasswordChange()
+    {
+        _identityProvider.ProvisionUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
+            .Returns(new ProvisionedIdentity(IdentityId, IsNew: false, WasDisabled: false));
+
+        var result = await _handler.Handle(CreateTenantCommands.Juridica(), CancellationToken.None);
+
+        Assert.True(result.Results.AdminHasExistingAccount);
+        _userRepository.Received(1).Add(Arg.Is<TenantUserEntity>(u =>
+            u.IdentityId == IdentityId && u.TenantId == result.Results.TenantId && !u.MustChangePassword));
+    }
+
+    [Fact]
+    public async Task Handle_DatabaseFailsWithExistingAccount_KeepsTheAccount()
+    {
+        _identityProvider.ProvisionUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
+            .Returns(new ProvisionedIdentity(IdentityId, IsNew: false, WasDisabled: false));
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new TimeoutException("db down"));
+
+        await Assert.ThrowsAsync<TimeoutException>(() => _handler.Handle(CreateTenantCommands.Juridica(), CancellationToken.None));
+
+        await _identityProvider.DidNotReceiveWithAnyArgs().DeleteUserAsync(default!, default);
+        await _identityProvider.DidNotReceiveWithAnyArgs().SetUsersEnabledAsync(default!, default, default);
+    }
+
+    [Fact]
+    public async Task Handle_DatabaseFailsAfterReenablingAccount_DisablesItAgain()
+    {
+        _identityProvider.ProvisionUserAsync(Arg.Any<NewIdentityUser>(), Arg.Any<CancellationToken>())
+            .Returns(new ProvisionedIdentity(IdentityId, IsNew: false, WasDisabled: true));
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new TimeoutException("db down"));
+
+        await Assert.ThrowsAsync<TimeoutException>(() => _handler.Handle(CreateTenantCommands.Juridica(), CancellationToken.None));
+
+        await _identityProvider.Received(1).SetUsersEnabledAsync(
+            Arg.Is<IReadOnlyList<string>>(ids => ids.SequenceEqual(new[] { IdentityId })), false, CancellationToken.None);
+        await _identityProvider.DidNotReceiveWithAnyArgs().DeleteUserAsync(default!, default);
     }
 }

@@ -23,9 +23,18 @@ export function CreateTenantSuccess({ message, result, displayName, adminEmail, 
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold text-slate-900">{message}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            <span className="font-medium text-slate-900">{displayName}</span> ya está disponible. El administrador{' '}
-            <span className="font-medium text-slate-900">{adminEmail}</span> deberá cambiar la contraseña temporal en su primer
-            ingreso. Compártela por un canal seguro.
+            <span className="font-medium text-slate-900">{displayName}</span> ya está disponible.{' '}
+            {result.admin_has_existing_account ? (
+              <>
+                <span className="font-medium text-slate-900">{adminEmail}</span> ya tenía cuenta en QuoteHub: ingresará con su
+                contraseña actual y verá este espacio de trabajo en su lista. La contraseña temporal no se usó.
+              </>
+            ) : (
+              <>
+                El administrador <span className="font-medium text-slate-900">{adminEmail}</span> deberá cambiar la contraseña
+                temporal en su primer ingreso. Compártela por un canal seguro.
+              </>
+            )}
           </p>
 
           <dl className="mt-6 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">

@@ -25,6 +25,8 @@ public class UpdateTenantCommandHandlerTests
         _admin = TenantEntities.Admin(_tenant, AdminIdentityId);
         _tenantRepository.FindByIdAsync(_tenant.Id, Arg.Any<CancellationToken>()).Returns(_tenant);
         _userRepository.ListByTenantAsync(_tenant.Id, Arg.Any<CancellationToken>()).Returns([_admin]);
+        _userRepository.ListIdentitiesActiveInOtherTenantsAsync(_tenant.Id, Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns([]);
 
         _handler = new UpdateTenantCommandHandler(_tenantRepository, _userRepository, _unitOfWork, _identityProvider, TimeProvider.System);
     }
@@ -111,6 +113,36 @@ public class UpdateTenantCommandHandlerTests
     [Fact]
     public async Task Handle_DatabaseFailsWithoutStatusChange_DoesNotTouchKeycloak()
     {
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new TimeoutException("db down"));
+
+        await Assert.ThrowsAsync<TimeoutException>(() => _handler.Handle(UpdateTenantCommands.Juridica(_tenant.Id), CancellationToken.None));
+
+        await _identityProvider.DidNotReceiveWithAnyArgs().SetUsersEnabledAsync(default!, default, default);
+    }
+
+    [Fact]
+    public async Task Handle_DeactivateWithUserActiveInAnotherTenant_OnlyDisablesTheOthers()
+    {
+        var seller = TenantEntities.Admin(_tenant, "seller-identity");
+        _userRepository.ListByTenantAsync(_tenant.Id, Arg.Any<CancellationToken>()).Returns([_admin, seller]);
+        _userRepository.ListIdentitiesActiveInOtherTenantsAsync(_tenant.Id, Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns([AdminIdentityId]);
+
+        await _handler.Handle(Deactivate(), CancellationToken.None);
+
+        await _identityProvider.Received(1).SetUsersEnabledAsync(
+            Arg.Is<IReadOnlyList<string>>(ids => ids.SequenceEqual(new[] { "seller-identity" })), false, Arg.Any<CancellationToken>());
+        Assert.False(_admin.IsActive);
+        Assert.False(seller.IsActive);
+    }
+
+    [Fact]
+    public async Task Handle_DatabaseFailsAfterReactivating_DoesNotDisableAccountsActiveElsewhere()
+    {
+        _tenant.IsActive = false;
+        _admin.IsActive = false;
+        _userRepository.ListIdentitiesActiveInOtherTenantsAsync(_tenant.Id, Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns([AdminIdentityId]);
         _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>()).ThrowsAsync(new TimeoutException("db down"));
 
         await Assert.ThrowsAsync<TimeoutException>(() => _handler.Handle(UpdateTenantCommands.Juridica(_tenant.Id), CancellationToken.None));

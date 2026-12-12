@@ -17,7 +17,6 @@ export interface Session {
   name: string
   email?: string
   roles: Role[]
-  tenantId?: string
 }
 
 export function useSession(): Session | null {
@@ -35,7 +34,6 @@ export function useSession(): Session | null {
       name: user.profile.name ?? user.profile.preferred_username ?? user.profile.email ?? 'Usuario',
       email: user.profile.email,
       roles,
-      tenantId: typeof claims.tenant_id === 'string' ? claims.tenant_id : undefined,
     }
   }, [user])
 }

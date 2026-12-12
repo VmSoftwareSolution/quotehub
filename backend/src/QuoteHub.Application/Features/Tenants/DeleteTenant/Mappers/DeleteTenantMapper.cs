@@ -18,7 +18,10 @@ public static class DeleteTenantMapper
     }
 
     public static IReadOnlyList<string> ToIdentityIds(this IReadOnlyList<TenantUserEntity> users) =>
-        users.Select(u => u.IdentityId).ToList();
+        users.Select(u => u.IdentityId).Distinct().ToList();
+
+    public static IReadOnlyList<string> WithoutActiveElsewhere(this IReadOnlyList<string> identityIds, IReadOnlyList<string> activeElsewhere) =>
+        identityIds.Except(activeElsewhere).ToList();
 
     public static ResultDto<DeleteTenantResponseDto> ToResult(TenantEntity tenant) =>
         ResultDto<DeleteTenantResponseDto>.Success(new DeleteTenantResponseDto(tenant.Id), Message.TenantDeleted);

@@ -10,7 +10,8 @@ public static class UniqueViolationTranslator
     private static readonly Dictionary<string, (string Code, string Message)> _conflictByConstraint = new()
     {
         [UniqueConstraints.TenantDocument] = (ErrorCode.TenantDocumentAlreadyRegistered, Message.TenantDocumentAlreadyRegistered),
-        [UniqueConstraints.UserEmail] = (ErrorCode.UserEmailAlreadyRegistered, Message.UserEmailAlreadyRegistered),
+        [UniqueConstraints.UserTenantEmail] = (ErrorCode.UserAlreadyInTenant, Message.UserAlreadyInTenant),
+        [UniqueConstraints.UserTenantIdentity] = (ErrorCode.UserAlreadyInTenant, Message.UserAlreadyInTenant),
     };
 
     public static ConflictException? Translate(DbUpdateException exception) =>

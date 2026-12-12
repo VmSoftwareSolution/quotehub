@@ -37,4 +37,9 @@ public static class Message
     public const string UserAdminDocumentNumberRequired = "La cédula del administrador inicial es obligatoria para una persona jurídica.";
     public const string UserAdminFullNameRequired = "El nombre del administrador inicial es obligatorio para una persona jurídica.";
     public const string UserEmailAlreadyRegistered = "El correo ya está registrado para otro usuario.";
+    public const string UserTemporaryPasswordEqualsEmail = "La contraseña temporal no puede ser igual al correo.";
+    public const string UserAlreadyInTenant = "La persona ya pertenece a este espacio de trabajo.";
+
+    public const string WorkspacesListed = "Espacios de trabajo consultados correctamente.";
+    public const string SignInRegistered = "Ingreso registrado correctamente.";
 }

@@ -1,6 +1,7 @@
 import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts'
 import type { ReactNode } from 'react'
 import { AuthProvider as OidcAuthProvider } from 'react-oidc-context'
+import { registerSignIn } from '@/entities/session'
 import { setAccessTokenProvider } from '@/shared/api'
 import { env } from '@/shared/config/env'
 import { router } from '../routes/router'
@@ -20,14 +21,15 @@ const userManager = new UserManager({
 
 setAccessTokenProvider(async () => (await userManager.getUser())?.access_token)
 
-function restoreLocation(user: User | undefined) {
+function completeSignin(user: User | undefined) {
+  void registerSignIn().catch(() => undefined)
   const state = user?.state as SigninState | undefined
   void router.navigate(state?.returnTo ?? '/', { replace: true })
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   return (
-    <OidcAuthProvider userManager={userManager} onSigninCallback={restoreLocation}>
+    <OidcAuthProvider userManager={userManager} onSigninCallback={completeSignin}>
       {children}
     </OidcAuthProvider>
   )

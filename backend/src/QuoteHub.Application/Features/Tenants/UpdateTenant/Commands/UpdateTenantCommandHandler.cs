@@ -26,13 +26,14 @@ public sealed class UpdateTenantCommandHandler(
     {
         var tenant = await GetTenantAsync(request.TenantId, cancellationToken);
         var users = await ListUsersToSwitchAsync(tenant, request.Tenant, cancellationToken);
+        var identityIds = await ListIdentitiesOnlyInThisTenantAsync(tenant, users, cancellationToken);
 
-        await SetUsersEnabledInKeycloakAsync(users, request.Tenant.IsActive, cancellationToken);
+        await SetIdentitiesEnabledInKeycloakAsync(identityIds, request.Tenant.IsActive, cancellationToken);
 
         request.Tenant.ApplyTo(tenant, _timeProvider.GetUtcNow());
         users.ApplyActivation(request.Tenant.IsActive);
 
-        await SaveInDatabaseAsync(users, request.Tenant.IsActive, cancellationToken);
+        await SaveInDatabaseAsync(identityIds, request.Tenant.IsActive, cancellationToken);
 
         return UpdateTenantMapper.ToResult(tenant);
     }
@@ -45,12 +46,26 @@ public sealed class UpdateTenantCommandHandler(
         TenantEntity tenant, UpdateTenantRequestDto changes, CancellationToken cancellationToken) =>
         changes.ChangesActivation(tenant) ? await _userRepository.ListByTenantAsync(tenant.Id, cancellationToken) : [];
 
-    private Task SetUsersEnabledInKeycloakAsync(IReadOnlyList<TenantUserEntity> users, bool enabled, CancellationToken cancellationToken) =>
-        users.Count == 0
-            ? Task.CompletedTask
-            : _identityProvider.SetUsersEnabledAsync(users.ToIdentityIds(), enabled, cancellationToken);
+    private async Task<IReadOnlyList<string>> ListIdentitiesOnlyInThisTenantAsync(
+        TenantEntity tenant, IReadOnlyList<TenantUserEntity> users, CancellationToken cancellationToken)
+    {
+        if (users.Count == 0)
+        {
+            return [];
+        }
 
-    private async Task SaveInDatabaseAsync(IReadOnlyList<TenantUserEntity> users, bool enabled, CancellationToken cancellationToken)
+        var identityIds = users.ToIdentityIds();
+        var activeElsewhere = await _userRepository.ListIdentitiesActiveInOtherTenantsAsync(tenant.Id, identityIds, cancellationToken);
+
+        return identityIds.WithoutActiveElsewhere(activeElsewhere);
+    }
+
+    private Task SetIdentitiesEnabledInKeycloakAsync(IReadOnlyList<string> identityIds, bool enabled, CancellationToken cancellationToken) =>
+        identityIds.Count == 0
+            ? Task.CompletedTask
+            : _identityProvider.SetUsersEnabledAsync(identityIds, enabled, cancellationToken);
+
+    private async Task SaveInDatabaseAsync(IReadOnlyList<string> identityIds, bool enabled, CancellationToken cancellationToken)
     {
         try
         {
@@ -58,7 +73,7 @@ public sealed class UpdateTenantCommandHandler(
         }
         catch
         {
-            await SetUsersEnabledInKeycloakAsync(users, !enabled, CancellationToken.None);
+            await SetIdentitiesEnabledInKeycloakAsync(identityIds, !enabled, CancellationToken.None);
             throw;
         }
     }

@@ -14,7 +14,7 @@ const navLinkClassName = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   const auth = useAuth()
   const session = useSession()
-  const primaryRole = session?.roles[0]
+  const isSuperAdmin = hasRole(session, 'super_admin')
 
   return (
     <div className="min-h-dvh bg-slate-50 text-slate-900">
@@ -31,9 +31,13 @@ export function AppLayout() {
             <NavLink to="/" end className={navLinkClassName}>
               Inicio
             </NavLink>
-            {hasRole(session, 'super_admin') && (
+            {isSuperAdmin ? (
               <NavLink to="/admin/tenants" className={navLinkClassName}>
                 Espacios de trabajo
+              </NavLink>
+            ) : (
+              <NavLink to="/workspaces" className={navLinkClassName}>
+                Mis espacios de trabajo
               </NavLink>
             )}
           </nav>
@@ -43,7 +47,7 @@ export function AppLayout() {
               <p className="text-sm font-medium leading-tight">{session?.name}</p>
               {session?.email && <p className="text-xs text-slate-500">{session.email}</p>}
             </div>
-            {primaryRole && <Badge>{roleLabels[primaryRole]}</Badge>}
+            {isSuperAdmin && <Badge>{roleLabels.super_admin}</Badge>}
             <Button variant="secondary" size="sm" onClick={() => void auth.signoutRedirect()}>
               Cerrar sesión
             </Button>

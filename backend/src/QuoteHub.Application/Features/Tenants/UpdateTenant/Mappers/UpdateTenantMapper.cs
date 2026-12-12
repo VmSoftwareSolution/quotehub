@@ -27,7 +27,10 @@ public static class UpdateTenantMapper
     }
 
     public static IReadOnlyList<string> ToIdentityIds(this IReadOnlyList<TenantUserEntity> users) =>
-        users.Select(u => u.IdentityId).ToList();
+        users.Select(u => u.IdentityId).Distinct().ToList();
+
+    public static IReadOnlyList<string> WithoutActiveElsewhere(this IReadOnlyList<string> identityIds, IReadOnlyList<string> activeElsewhere) =>
+        identityIds.Except(activeElsewhere).ToList();
 
     public static ResultDto<UpdateTenantResponseDto> ToResult(TenantEntity tenant) =>
         ResultDto<UpdateTenantResponseDto>.Success(new UpdateTenantResponseDto(tenant.Id), Message.TenantUpdated);

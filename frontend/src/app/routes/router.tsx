@@ -4,6 +4,8 @@ import { EditTenantPage } from '@/pages/EditTenantPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { TenantsPage } from '@/pages/TenantsPage'
+import { WorkspacePage } from '@/pages/WorkspacePage'
+import { WorkspacesPage } from '@/pages/WorkspacesPage'
 import { AppLayout } from '../layouts/AppLayout'
 import { RequireAuth } from './RequireAuth'
 import { RequireRole } from './RequireRole'
@@ -17,6 +19,8 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'workspaces', element: <WorkspacesPage /> },
+      { path: 'workspaces/:tenantId', element: <WorkspacePage /> },
       {
         path: 'admin/tenants',
         element: (

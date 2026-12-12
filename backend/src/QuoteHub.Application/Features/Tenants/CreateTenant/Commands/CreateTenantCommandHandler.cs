@@ -29,12 +29,12 @@ public sealed class CreateTenantCommandHandler(
         var now = _timeProvider.GetUtcNow();
         var tenant = request.Tenant.ToTenantEntity(now);
 
-        var identityId = await CreateAdminInKeycloakAsync(request.Tenant.Admin, tenant, cancellationToken);
-        var admin = request.Tenant.Admin.ToInitialAdminEntity(tenant, identityId, now);
+        var identity = await ProvisionAdminInKeycloakAsync(request.Tenant.Admin, tenant, cancellationToken);
+        var admin = request.Tenant.Admin.ToInitialAdminEntity(tenant, identity, now);
 
-        await SaveInDatabaseAsync(tenant, admin, cancellationToken);
+        await SaveInDatabaseAsync(tenant, admin, identity, cancellationToken);
 
-        return CreateTenantMapper.ToResult(tenant, admin);
+        return CreateTenantMapper.ToResult(tenant, admin, identity);
     }
 
     private async Task EnsureDocumentIsAvailableAsync(CreateTenantRequestDto tenant, CancellationToken cancellationToken)
@@ -45,10 +45,11 @@ public sealed class CreateTenantCommandHandler(
         }
     }
 
-    private Task<string> CreateAdminInKeycloakAsync(InitialAdminDto admin, TenantEntity tenant, CancellationToken cancellationToken) =>
-        _identityProvider.CreateUserAsync(admin.ToNewIdentityUser(tenant), cancellationToken);
+    private Task<ProvisionedIdentity> ProvisionAdminInKeycloakAsync(InitialAdminDto admin, TenantEntity tenant, CancellationToken cancellationToken) =>
+        _identityProvider.ProvisionUserAsync(admin.ToNewIdentityUser(tenant), cancellationToken);
 
-    private async Task SaveInDatabaseAsync(TenantEntity tenant, TenantUserEntity admin, CancellationToken cancellationToken)
+    private async Task SaveInDatabaseAsync(
+        TenantEntity tenant, TenantUserEntity admin, ProvisionedIdentity identity, CancellationToken cancellationToken)
     {
         _tenantRepository.Add(tenant);
         _userRepository.Add(admin);
@@ -59,11 +60,15 @@ public sealed class CreateTenantCommandHandler(
         }
         catch
         {
-            await DeleteAdminFromKeycloakAsync(admin);
+            await UndoAdminProvisioningAsync(identity);
             throw;
         }
     }
 
-    private Task DeleteAdminFromKeycloakAsync(TenantUserEntity admin)
-        => _identityProvider.DeleteUserAsync(admin.IdentityId, CancellationToken.None);
+    private Task UndoAdminProvisioningAsync(ProvisionedIdentity identity) => identity switch
+    {
+        { IsNew: true } => _identityProvider.DeleteUserAsync(identity.IdentityId, CancellationToken.None),
+        { WasDisabled: true } => _identityProvider.SetUsersEnabledAsync([identity.IdentityId], false, CancellationToken.None),
+        _ => Task.CompletedTask,
+    };
 }

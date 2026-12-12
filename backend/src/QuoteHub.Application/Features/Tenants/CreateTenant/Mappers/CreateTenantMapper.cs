@@ -31,29 +31,31 @@ public static class CreateTenantMapper
 
     public static NewIdentityUser ToNewIdentityUser(this InitialAdminDto dto, TenantEntity tenant) => new()
     {
-        TenantId = tenant.Id,
         Email = NormalizeEmail(dto.Email),
         FullName = AdminFullName(dto, tenant),
         TemporaryPassword = dto.TemporaryPassword,
         Role = UserRole.Admin,
     };
 
-    public static TenantUserEntity ToInitialAdminEntity(this InitialAdminDto dto, TenantEntity tenant, string identityId, DateTimeOffset now) => new()
+    public static TenantUserEntity ToInitialAdminEntity(
+        this InitialAdminDto dto, TenantEntity tenant, ProvisionedIdentity identity, DateTimeOffset now) => new()
     {
         Id = Guid.CreateVersion7(now),
         TenantId = tenant.Id,
-        IdentityId = identityId,
+        IdentityId = identity.IdentityId,
         DocumentNumber = AdminDocumentNumber(dto, tenant),
         FullName = AdminFullName(dto, tenant),
         Email = NormalizeEmail(dto.Email),
         Role = UserRole.Admin,
-        MustChangePassword = true,
+        MustChangePassword = identity.IsNew,
         IsActive = true,
         CreatedAt = now,
     };
 
-    public static ResultDto<CreateTenantResponseDto> ToResult(TenantEntity tenant, TenantUserEntity admin) =>
-        ResultDto<CreateTenantResponseDto>.Success(new CreateTenantResponseDto(tenant.Id, admin.Id), Message.TenantCreated);
+    public static ResultDto<CreateTenantResponseDto> ToResult(TenantEntity tenant, TenantUserEntity admin, ProvisionedIdentity identity) =>
+        ResultDto<CreateTenantResponseDto>.Success(
+            new CreateTenantResponseDto(tenant.Id, admin.Id, AdminHasExistingAccount: !identity.IsNew),
+            Message.TenantCreated);
 
     private static List<TenantRutEntity> ToTenantRuts(IReadOnlyList<string>? ruts, Guid tenantId, DateTimeOffset now) =>
         (ruts ?? [])

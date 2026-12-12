@@ -74,6 +74,10 @@ public sealed class CreateTenantCommandValidator : AbstractValidator<CreateTenan
             RuleFor(x => x.FullName).MaximumLength(150);
             RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(254);
             RuleFor(x => x.TemporaryPassword).NotEmpty().MinimumLength(8).MaximumLength(128);
+            RuleFor(x => x.TemporaryPassword)
+                .Must((admin, password) => !string.Equals(password?.Trim(), admin.Email?.Trim(), StringComparison.OrdinalIgnoreCase))
+                .WithMessage(Message.UserTemporaryPasswordEqualsEmail)
+                .When(x => !string.IsNullOrEmpty(x.TemporaryPassword));
 
             When(_ => tenantPersonType == PersonType.Juridica, () =>
             {

@@ -53,7 +53,7 @@ public class TenantsControllerTests(QuoteHubApiFactory factory) : IClassFixture<
     [Fact]
     public async Task Post_AsSuperAdmin_Returns201WithSnakeCaseEnvelope()
     {
-        var created = new CreateTenantResponseDto(Guid.CreateVersion7(), Guid.CreateVersion7());
+        var created = new CreateTenantResponseDto(Guid.CreateVersion7(), Guid.CreateVersion7(), AdminHasExistingAccount: true);
         _factory.CreateTenantHandler
             .Handle(Arg.Is<CreateTenantCommand>(c => c.Tenant.PersonType == PersonType.Juridica && c.Tenant.Admin.Email == "carlos@acme.co" && c.Tenant.Ruts!.SequenceEqual(new[] { "8001972684", "900123456" })), Arg.Any<CancellationToken>())
             .Returns(ResultDto<CreateTenantResponseDto>.Success(created, Message.TenantCreated));
@@ -65,6 +65,7 @@ public class TenantsControllerTests(QuoteHubApiFactory factory) : IClassFixture<
         Assert.Equal(Message.TenantCreated, body.GetProperty("message").GetString());
         Assert.Equal(created.TenantId, body.GetProperty("results").GetProperty("tenant_id").GetGuid());
         Assert.Equal(created.AdminUserId, body.GetProperty("results").GetProperty("admin_user_id").GetGuid());
+        Assert.True(body.GetProperty("results").GetProperty("admin_has_existing_account").GetBoolean());
     }
 
     [Fact]
