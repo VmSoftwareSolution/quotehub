@@ -1,3 +1,4 @@
+using Microsoft.Net.Http.Headers;
 using QuoteHub.Api.Middlewares;
 
 namespace QuoteHub.Api.Configurations;
@@ -14,6 +15,6 @@ public static class CorsConfiguration
             .WithOrigins(origins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)));
+            .WithExposedHeaders(CorrelationIdMiddleware.HeaderName, HeaderNames.ContentDisposition)));
     }
 }

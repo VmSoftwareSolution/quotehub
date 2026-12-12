@@ -9,6 +9,20 @@ using NSubstitute;
 using QuoteHub.Application.Abstractions.Messaging;
 using QuoteHub.Application.Common.Pagination;
 using QuoteHub.Application.Common.Responses;
+using QuoteHub.Application.Features.BillingProfiles.GetBillingProfile.Dtos;
+using QuoteHub.Application.Features.BillingProfiles.GetBillingProfile.Queries;
+using QuoteHub.Application.Features.BillingProfiles.UpdateBillingProfile.Commands;
+using QuoteHub.Application.Features.BillingProfiles.UpdateBillingProfile.Dtos;
+using QuoteHub.Application.Features.Clients.CreateClient.Commands;
+using QuoteHub.Application.Features.Clients.CreateClient.Dtos;
+using QuoteHub.Application.Features.Clients.DeleteClient.Commands;
+using QuoteHub.Application.Features.Clients.DeleteClient.Dtos;
+using QuoteHub.Application.Features.Clients.GetClient.Dtos;
+using QuoteHub.Application.Features.Clients.GetClient.Queries;
+using QuoteHub.Application.Features.Clients.ListClients.Dtos;
+using QuoteHub.Application.Features.Clients.ListClients.Queries;
+using QuoteHub.Application.Features.Clients.UpdateClient.Commands;
+using QuoteHub.Application.Features.Clients.UpdateClient.Dtos;
 using QuoteHub.Application.Features.QuoteReasons.CreateQuoteReason.Commands;
 using QuoteHub.Application.Features.QuoteReasons.CreateQuoteReason.Dtos;
 using QuoteHub.Application.Features.QuoteReasons.DeleteQuoteReason.Commands;
@@ -19,6 +33,18 @@ using QuoteHub.Application.Features.QuoteReasons.ListQuoteReasons.Dtos;
 using QuoteHub.Application.Features.QuoteReasons.ListQuoteReasons.Queries;
 using QuoteHub.Application.Features.QuoteReasons.UpdateQuoteReason.Commands;
 using QuoteHub.Application.Features.QuoteReasons.UpdateQuoteReason.Dtos;
+using QuoteHub.Application.Features.Quotes.ChangeQuoteStatus.Commands;
+using QuoteHub.Application.Features.Quotes.ChangeQuoteStatus.Dtos;
+using QuoteHub.Application.Features.Quotes.CreateQuote.Commands;
+using QuoteHub.Application.Features.Quotes.CreateQuote.Dtos;
+using QuoteHub.Application.Features.Quotes.GetQuote.Dtos;
+using QuoteHub.Application.Features.Quotes.GetQuote.Queries;
+using QuoteHub.Application.Features.Quotes.ListQuotes.Dtos;
+using QuoteHub.Application.Features.Quotes.ListQuotes.Queries;
+using QuoteHub.Application.Features.Quotes.RegisterPayment.Commands;
+using QuoteHub.Application.Features.Quotes.RegisterPayment.Dtos;
+using QuoteHub.Application.Features.Quotes.UpdateQuote.Commands;
+using QuoteHub.Application.Features.Quotes.UpdateQuote.Dtos;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Dtos;
 using QuoteHub.Application.Features.Tenants.DeleteTenant.Commands;
@@ -100,6 +126,45 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
     public IRequestHandler<DeleteQuoteReasonCommand, ResultDto<DeleteQuoteReasonResponseDto>> DeleteQuoteReasonHandler { get; } =
         Substitute.For<IRequestHandler<DeleteQuoteReasonCommand, ResultDto<DeleteQuoteReasonResponseDto>>>();
 
+    public IRequestHandler<CreateClientCommand, ResultDto<CreateClientResponseDto>> CreateClientHandler { get; } =
+        Substitute.For<IRequestHandler<CreateClientCommand, ResultDto<CreateClientResponseDto>>>();
+
+    public IRequestHandler<ListClientsQuery, ResultDto<PagedResultDto<ClientSummaryDto>>> ListClientsHandler { get; } =
+        Substitute.For<IRequestHandler<ListClientsQuery, ResultDto<PagedResultDto<ClientSummaryDto>>>>();
+
+    public IRequestHandler<GetClientQuery, ResultDto<ClientDetailDto>> GetClientHandler { get; } =
+        Substitute.For<IRequestHandler<GetClientQuery, ResultDto<ClientDetailDto>>>();
+
+    public IRequestHandler<UpdateClientCommand, ResultDto<UpdateClientResponseDto>> UpdateClientHandler { get; } =
+        Substitute.For<IRequestHandler<UpdateClientCommand, ResultDto<UpdateClientResponseDto>>>();
+
+    public IRequestHandler<DeleteClientCommand, ResultDto<DeleteClientResponseDto>> DeleteClientHandler { get; } =
+        Substitute.For<IRequestHandler<DeleteClientCommand, ResultDto<DeleteClientResponseDto>>>();
+
+    public IRequestHandler<GetBillingProfileQuery, ResultDto<BillingProfileDto>> GetBillingProfileHandler { get; } =
+        Substitute.For<IRequestHandler<GetBillingProfileQuery, ResultDto<BillingProfileDto>>>();
+
+    public IRequestHandler<UpdateBillingProfileCommand, ResultDto<UpdateBillingProfileResponseDto>> UpdateBillingProfileHandler { get; } =
+        Substitute.For<IRequestHandler<UpdateBillingProfileCommand, ResultDto<UpdateBillingProfileResponseDto>>>();
+
+    public IRequestHandler<CreateQuoteCommand, ResultDto<CreateQuoteResponseDto>> CreateQuoteHandler { get; } =
+        Substitute.For<IRequestHandler<CreateQuoteCommand, ResultDto<CreateQuoteResponseDto>>>();
+
+    public IRequestHandler<ListQuotesQuery, ResultDto<PagedResultDto<QuoteSummaryDto>>> ListQuotesHandler { get; } =
+        Substitute.For<IRequestHandler<ListQuotesQuery, ResultDto<PagedResultDto<QuoteSummaryDto>>>>();
+
+    public IRequestHandler<GetQuoteQuery, ResultDto<QuoteDetailDto>> GetQuoteHandler { get; } =
+        Substitute.For<IRequestHandler<GetQuoteQuery, ResultDto<QuoteDetailDto>>>();
+
+    public IRequestHandler<UpdateQuoteCommand, ResultDto<UpdateQuoteResponseDto>> UpdateQuoteHandler { get; } =
+        Substitute.For<IRequestHandler<UpdateQuoteCommand, ResultDto<UpdateQuoteResponseDto>>>();
+
+    public IRequestHandler<RegisterPaymentCommand, ResultDto<RegisterPaymentResponseDto>> RegisterPaymentHandler { get; } =
+        Substitute.For<IRequestHandler<RegisterPaymentCommand, ResultDto<RegisterPaymentResponseDto>>>();
+
+    public IRequestHandler<ChangeQuoteStatusCommand, ResultDto<ChangeQuoteStatusResponseDto>> ChangeQuoteStatusHandler { get; } =
+        Substitute.For<IRequestHandler<ChangeQuoteStatusCommand, ResultDto<ChangeQuoteStatusResponseDto>>>();
+
     public ITenantRepository TenantRepository { get; } = Substitute.For<ITenantRepository>();
 
     public ITenantUserRepository TenantUserRepository { get; } = Substitute.For<ITenantUserRepository>();
@@ -112,6 +177,12 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Keycloak:AdminClientSecret", "unused");
         builder.UseSetting("Encryption:Keys:v1", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
         builder.UseSetting("Encryption:LookupHashKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+        builder.UseSetting("Storage:ServiceUrl", "http://localhost:9000");
+        builder.UseSetting("Storage:Bucket", "test");
+        builder.UseSetting("Storage:AccessKey", "test");
+        builder.UseSetting("Storage:SecretKey", "test");
+        builder.UseSetting("Storage:Region", "us-east-1");
+        builder.UseSetting("Storage:ForcePathStyle", "true");
 
         builder.ConfigureTestServices(services =>
         {
@@ -156,6 +227,31 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(UpdateQuoteReasonHandler);
             services.RemoveAll<IRequestHandler<DeleteQuoteReasonCommand, ResultDto<DeleteQuoteReasonResponseDto>>>();
             services.AddSingleton(DeleteQuoteReasonHandler);
+            services.RemoveAll<IRequestHandler<CreateClientCommand, ResultDto<CreateClientResponseDto>>>();
+            services.AddSingleton(CreateClientHandler);
+            services.RemoveAll<IRequestHandler<ListClientsQuery, ResultDto<PagedResultDto<ClientSummaryDto>>>>();
+            services.AddSingleton(ListClientsHandler);
+            services.RemoveAll<IRequestHandler<GetClientQuery, ResultDto<ClientDetailDto>>>();
+            services.AddSingleton(GetClientHandler);
+            services.RemoveAll<IRequestHandler<UpdateClientCommand, ResultDto<UpdateClientResponseDto>>>();
+            services.AddSingleton(UpdateClientHandler);
+            services.RemoveAll<IRequestHandler<DeleteClientCommand, ResultDto<DeleteClientResponseDto>>>();
+            services.AddSingleton(DeleteClientHandler);
+            services.RemoveAll<IRequestHandler<GetBillingProfileQuery, ResultDto<BillingProfileDto>>>();
+            services.AddSingleton(GetBillingProfileHandler);
+            services.RemoveAll<IRequestHandler<UpdateBillingProfileCommand, ResultDto<UpdateBillingProfileResponseDto>>>();
+            services.AddSingleton(UpdateBillingProfileHandler);
+            services.RemoveAll<IRequestHandler<CreateQuoteCommand, ResultDto<CreateQuoteResponseDto>>>();
+            services.AddSingleton(CreateQuoteHandler);
+            services.RemoveAll<IRequestHandler<ListQuotesQuery, ResultDto<PagedResultDto<QuoteSummaryDto>>>>();
+            services.AddSingleton(ListQuotesHandler);
+            services.RemoveAll<IRequestHandler<GetQuoteQuery, ResultDto<QuoteDetailDto>>>();
+            services.AddSingleton(GetQuoteHandler);
+            services.RemoveAll<IRequestHandler<UpdateQuoteCommand, ResultDto<UpdateQuoteResponseDto>>>();
+            services.AddSingleton(UpdateQuoteHandler);
+            services.RemoveAll<IRequestHandler<ChangeQuoteStatusCommand, ResultDto<ChangeQuoteStatusResponseDto>>>();
+            services.AddSingleton(ChangeQuoteStatusHandler);
+            services.AddSingleton(RegisterPaymentHandler);
             services.RemoveAll<ITenantRepository>();
             services.AddSingleton(TenantRepository);
             services.RemoveAll<ITenantUserRepository>();

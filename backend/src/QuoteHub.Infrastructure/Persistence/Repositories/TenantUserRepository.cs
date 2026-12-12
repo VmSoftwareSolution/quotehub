@@ -32,6 +32,12 @@ internal sealed class TenantUserRepository(QuoteHubDbContext dbContext) : ITenan
     public Task<TenantUserEntity?> FindByEmailAsync(Guid tenantId, string email, CancellationToken cancellationToken) =>
         _dbContext.Users.AsNoTracking().SingleOrDefaultAsync(u => u.TenantId == tenantId && u.Email == email, cancellationToken);
 
+    public Task<TenantUserEntity?> FindActiveByIdentityAsync(Guid tenantId, string identityId, CancellationToken cancellationToken) =>
+        ActiveMemberships()
+            .Where(m => m.Tenant.Id == tenantId && m.User.IdentityId == identityId)
+            .Select(m => m.User)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<UserRole?> FindActiveRoleAsync(Guid tenantId, string identityId, CancellationToken cancellationToken) =>
         ActiveMemberships()
             .Where(m => m.Tenant.Id == tenantId && m.User.IdentityId == identityId)

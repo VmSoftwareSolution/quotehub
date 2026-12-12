@@ -15,6 +15,10 @@ public static class UniqueViolationTranslator
         [UniqueConstraints.QuoteReasonTenantAbbreviation] =
             (ErrorCode.QuoteReasonAbbreviationAlreadyRegistered, Message.QuoteReasonAbbreviationAlreadyRegistered),
         [UniqueConstraints.QuoteReasonTenantName] = (ErrorCode.QuoteReasonNameAlreadyRegistered, Message.QuoteReasonNameAlreadyRegistered),
+        [UniqueConstraints.ClientTenantDocument] = (ErrorCode.ClientDocumentAlreadyRegistered, Message.ClientDocumentAlreadyRegistered),
+        [UniqueConstraints.QuoteTenantNumber] = (ErrorCode.QuoteNumberTaken, Message.QuoteNumberTaken),
+        [UniqueConstraints.QuoteTenantIdempotencyKey] = (ErrorCode.QuoteRequestAlreadyProcessed, Message.QuoteRequestAlreadyProcessed),
+        [UniqueConstraints.QuotePaymentIdempotencyKey] = (ErrorCode.QuoteRequestAlreadyProcessed, Message.QuoteRequestAlreadyProcessed),
     };
 
     public static ConflictException? Translate(DbUpdateException exception) =>

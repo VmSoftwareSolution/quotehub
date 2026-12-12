@@ -1,6 +1,6 @@
 export { tenantQueryKeys, useTenant, useTenants, type TenantListFilter } from './api/tenant-queries'
 export { formatTenantDocumentNumber } from './lib/format-tenant-document'
-export { calculateNitVerificationDigit, isNitCandidate } from './lib/nit-verification-digit'
+export { calculateNitVerificationDigit, isNitCandidate } from '@/shared/lib/nit-verification-digit'
 export {
   ccLengthMessage,
   isValidCcLength,

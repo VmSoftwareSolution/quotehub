@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using QuoteHub.Application.Interfaces;
 using QuoteHub.Domain.Entities;
+using QuoteHub.Domain.Exceptions;
+using QuoteHub.Domain.Messages;
 using QuoteHub.Infrastructure.Persistence.Configurations;
 using QuoteHub.Infrastructure.Persistence.Converters;
 using QuoteHub.Infrastructure.Security;
@@ -18,9 +20,18 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
 
     public DbSet<QuoteReasonEntity> QuoteReasons => Set<QuoteReasonEntity>();
 
+    public DbSet<TenantBillingProfileEntity> BillingProfiles => Set<TenantBillingProfileEntity>();
+
+    public DbSet<ClientEntity> Clients => Set<ClientEntity>();
+
+    public DbSet<QuoteEntity> Quotes => Set<QuoteEntity>();
+
+    public DbSet<QuoteDocumentEntity> QuoteDocuments => Set<QuoteDocumentEntity>();
+
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         StampTenantDocumentHashes();
+        StampClientDocumentHashes();
 
         try
         {
@@ -29,6 +40,10 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
         catch (DbUpdateException ex) when (UniqueViolationTranslator.Translate(ex) is { } conflict)
         {
             throw conflict;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictException(ErrorCode.QuoteConcurrencyConflict, Message.QuoteConcurrencyConflict);
         }
     }
 
@@ -40,6 +55,13 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
         modelBuilder.ApplyConfiguration(new TenantRutConfiguration(encryptedString));
         modelBuilder.ApplyConfiguration(new TenantUserConfiguration(encryptedString));
         modelBuilder.ApplyConfiguration(new QuoteReasonConfiguration());
+        modelBuilder.ApplyConfiguration(new TenantBillingProfileConfiguration(encryptedString));
+        modelBuilder.ApplyConfiguration(new ClientConfiguration(encryptedString));
+        modelBuilder.ApplyConfiguration(new QuoteConfiguration());
+        modelBuilder.ApplyConfiguration(new QuotePaymentConfiguration());
+        modelBuilder.ApplyConfiguration(new QuotePaymentAttachmentConfiguration());
+        modelBuilder.ApplyConfiguration(new QuoteStatusChangeConfiguration());
+        modelBuilder.ApplyConfiguration(new QuoteDocumentConfiguration());
     }
 
     private void StampTenantDocumentHashes()
@@ -50,6 +72,18 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
         foreach (var entry in pending)
         {
             entry.Property<string>(TenantConfiguration.DocumentHashProperty).CurrentValue =
+                _protector.ComputeLookupHash(entry.Entity.DocumentNumber);
+        }
+    }
+
+    private void StampClientDocumentHashes()
+    {
+        var pending = ChangeTracker.Entries<ClientEntity>()
+            .Where(e => e.State is EntityState.Added or EntityState.Modified);
+
+        foreach (var entry in pending)
+        {
+            entry.Property<string>(ClientConfiguration.DocumentHashProperty).CurrentValue =
                 _protector.ComputeLookupHash(entry.Entity.DocumentNumber);
         }
     }

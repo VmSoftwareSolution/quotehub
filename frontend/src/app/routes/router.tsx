@@ -1,13 +1,21 @@
 import { createBrowserRouter } from 'react-router'
+import { BillingProfilePage } from '@/pages/BillingProfilePage'
+import { ClientsPage } from '@/pages/ClientsPage'
+import { CreateClientPage } from '@/pages/CreateClientPage'
+import { CreateQuotePage } from '@/pages/CreateQuotePage'
 import { CreateQuoteReasonPage } from '@/pages/CreateQuoteReasonPage'
 import { CreateTenantPage } from '@/pages/CreateTenantPage'
 import { CreateUserPage } from '@/pages/CreateUserPage'
+import { EditClientPage } from '@/pages/EditClientPage'
+import { EditQuotePage } from '@/pages/EditQuotePage'
 import { EditQuoteReasonPage } from '@/pages/EditQuoteReasonPage'
 import { EditTenantPage } from '@/pages/EditTenantPage'
 import { EditUserPage } from '@/pages/EditUserPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { QuoteDetailPage } from '@/pages/QuoteDetailPage'
 import { QuoteReasonsPage } from '@/pages/QuoteReasonsPage'
+import { QuotesPage } from '@/pages/QuotesPage'
 import { TenantsPage } from '@/pages/TenantsPage'
 import { UsersPage } from '@/pages/UsersPage'
 import { WorkspacePage } from '@/pages/WorkspacePage'
@@ -33,6 +41,14 @@ export const router = createBrowserRouter([
         element: <WorkspaceLayout />,
         children: [
           { index: true, element: <WorkspacePage /> },
+          { path: 'quotes', element: <QuotesPage /> },
+          { path: 'quotes/new', element: <CreateQuotePage /> },
+          { path: 'quotes/:quoteId', element: <QuoteDetailPage /> },
+          { path: 'quotes/:quoteId/edit', element: <EditQuotePage /> },
+          { path: 'clients', element: <ClientsPage /> },
+          { path: 'clients/new', element: <CreateClientPage /> },
+          { path: 'clients/:clientId/edit', element: <EditClientPage /> },
+          { path: 'billing-profile', element: <BillingProfilePage /> },
           { path: 'quote-reasons', element: <QuoteReasonsPage /> },
           { path: 'quote-reasons/new', element: <CreateQuoteReasonPage /> },
           { path: 'quote-reasons/:quoteReasonId/edit', element: <EditQuoteReasonPage /> },

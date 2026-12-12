@@ -68,6 +68,87 @@ public static class Message
     public const string QuoteReasonDescriptionRequired = "La descripción es obligatoria.";
     public const string QuoteReasonSortByInvalid = "Solo se puede ordenar por name, abbreviation, status o created_at.";
 
+    public const string BillingProfileRetrieved = "Perfil de cobro consultado correctamente.";
+    public const string BillingProfileSaved = "El perfil de cobro se guardó correctamente.";
+    public const string BillingProfileTenantNotFound = "El espacio de trabajo no existe.";
+    public const string BillingProfileEconomicActivitiesRequired = "Las actividades económicas del RUT son obligatorias.";
+    public const string BillingProfileTaxRegimeRequired = "La calidad tributaria es obligatoria.";
+    public const string BillingProfileAddressRequired = "La dirección de notificación es obligatoria.";
+    public const string BillingProfileCityRequired = "La ciudad es obligatoria.";
+    public const string BillingProfilePhoneRequired = "El teléfono es obligatorio.";
+    public const string BillingProfileEmailRequired = "El correo electrónico es obligatorio.";
+    public const string BillingProfileBankNameRequired = "La entidad financiera es obligatoria.";
+    public const string BillingProfileBankAccountNumberInvalid = "El número de cuenta debe tener entre 5 y 30 dígitos; solo se admiten dígitos y guiones.";
+    public const string BillingProfileDeclarationsRequired = "Las declaraciones legales son obligatorias.";
+
+    public const string ClientCreated = "El cliente se creó correctamente.";
+    public const string ClientsListed = "Clientes consultados correctamente.";
+    public const string ClientRetrieved = "Cliente consultado correctamente.";
+    public const string ClientUpdated = "El cliente se actualizó correctamente.";
+    public const string ClientDeleted = "El cliente se eliminó correctamente y ya no estará disponible para nuevas cuentas de cobro.";
+    public const string ClientNotFound = "El cliente no existe en este espacio de trabajo.";
+    public const string ClientInactive = "El cliente está inactivo. Reactívalo o elige otro.";
+    public const string ClientAlreadyInactive = "El cliente ya está inactivo.";
+    public const string ClientDocumentAlreadyRegistered = "Ya existe un cliente con esa identificación en este espacio de trabajo (puede estar inactivo).";
+    public const string ClientNameRequired = "El nombre o razón social es obligatorio.";
+    public const string ClientDocumentNumberRequired = "La identificación es obligatoria.";
+    public const string ClientDocumentNumberInvalid = "La identificación solo admite dígitos, sin puntos, espacios ni guiones.";
+    public const string ClientNitLengthInvalid = "El NIT debe tener exactamente 9 dígitos, sin el dígito de verificación.";
+    public const string ClientVerificationDigitRequired = "El dígito de verificación es obligatorio para un NIT.";
+    public const string ClientVerificationDigitInvalid = "El dígito de verificación no corresponde al NIT.";
+    public const string ClientVerificationDigitNotAllowed = "Una cédula no lleva dígito de verificación.";
+    public const string ClientAddressRequired = "La dirección es obligatoria.";
+    public const string ClientCityRequired = "La ciudad es obligatoria.";
+    public const string ClientSortByInvalid = "Solo se puede ordenar por name, city, status o created_at.";
+
+    public const string QuoteReasonInactive = "El motivo de cotización está inactivo. Reactívalo o elige otro.";
+
+    public const string QuoteCreated = "La cuenta de cobro se creó correctamente.";
+    public const string QuotesListed = "Cuentas de cobro consultadas correctamente.";
+    public const string QuoteRetrieved = "Cuenta de cobro consultada correctamente.";
+
+    public const string QuotePreviewGenerated = "Vista previa generada correctamente.";
+    public const string QuoteUpdated = "La cuenta de cobro se actualizó correctamente.";
+    public const string QuoteStatusChanged = "El estado de la cuenta de cobro se actualizó correctamente.";
+    public const string QuotePaymentRegistered = "El abono se registró correctamente.";
+    public const string QuoteApproved = "La cuenta de cobro se aprobó y su documento quedó congelado.";
+    public const string QuoteNotFound = "La cuenta de cobro no existe en este espacio de trabajo.";
+    public const string QuoteBillingProfileMissing = "Antes de crear cuentas de cobro, un administrador debe completar el perfil de cobro del espacio de trabajo.";
+    public const string QuoteNumberTaken = "Otra cuenta de cobro se creó al mismo tiempo con el mismo consecutivo. Intenta de nuevo.";
+    public const string QuoteRequestAlreadyProcessed = "Esta solicitud ya se está procesando. Recarga para ver el resultado.";
+    public const string QuoteConcurrencyConflict = "Otra persona modificó esta cuenta de cobro mientras la tenías abierta. Recarga para ver los cambios.";
+    public const string QuoteNotEditable = "La cuenta de cobro solo se puede editar mientras está creada o en revisión.";
+    public const string QuoteTransitionNotAllowed = "Ese cambio de estado no está permitido para la cuenta de cobro en su estado actual.";
+    public const string QuotePaymentNotAllowed = "Solo se pueden registrar abonos a una cuenta de cobro ya descargada, enviada, pendiente de pago o abonada.";
+    public const string QuotePaymentExceedsBalance = "El abono supera el saldo pendiente de la cuenta de cobro.";
+    public const string QuoteReviewerRequired = "Solo un supervisor o administrador puede revisar, devolver o editar una cuenta de cobro en revisión.";
+    public const string QuotePaymentNotFound = "El abono no existe en esta cuenta de cobro.";
+    public const string QuotePaymentAttachmentNotFound = "El adjunto no existe en este abono.";
+    public const string QuotePaymentAttachmentsRequired = "Adjunta al menos un comprobante del pago (imagen o PDF).";
+    public const string QuotePaymentAttachmentsTooMany = "Puedes adjuntar máximo 5 archivos por abono.";
+    public const string QuotePaymentAttachmentEmpty = "El archivo adjunto está vacío.";
+    public const string QuotePaymentAttachmentTooLarge = "Cada archivo adjunto puede pesar máximo 5 MB.";
+    public const string QuotePaymentAttachmentTypeInvalid = "Los adjuntos deben ser imágenes JPG, PNG o WEBP, o archivos PDF.";
+    public const string QuotePreviewNotAllowed = "La vista previa solo está disponible mientras la cuenta de cobro está creada o en revisión. Descarga el documento definitivo.";
+    public const string QuoteDownloadNotAllowed = "La cuenta de cobro debe estar aprobada para descargarse, y una anulada no se puede descargar.";
+    public const string QuoteApprovalRequired = "Este espacio de trabajo exige aprobación: solo un supervisor o administrador puede aprobar la cuenta de cobro.";
+    public const string QuoteIssueCityRequired = "La ciudad de emisión es obligatoria.";
+    public const string QuoteIssueDateRequired = "La fecha de emisión es obligatoria.";
+    public const string QuoteAmountInvalid = "El valor debe ser mayor que cero y tener máximo 2 decimales.";
+    public const string QuoteDescriptionRequired = "La descripción del concepto es obligatoria.";
+    public const string QuotePeriodIncomplete = "Indica el inicio y el fin del periodo, o deja ambos vacíos.";
+    public const string QuotePeriodInvalid = "El fin del periodo no puede ser anterior a su inicio.";
+    public const string QuoteVersionRequired = "La versión de la cuenta de cobro es obligatoria.";
+    public const string QuoteSortByInvalid = "Solo se puede ordenar por number, issue_date, client, amount, status o created_at.";
+    public const string QuoteStatusFilterInvalid = "El estado no es válido.";
+    public const string QuoteIssuedRangeInvalid = "La fecha final no puede ser anterior a la fecha inicial.";
+    public const string QuoteAmountFilterInvalid = "El valor no puede ser negativo.";
+    public const string QuoteAmountRangeInvalid = "El valor máximo no puede ser menor que el valor mínimo.";
+    public const string QuoteTargetStatusInvalid = "El estado destino no es válido.";
+    public const string QuotePaymentAmountInvalid = "El abono debe ser mayor que cero y tener máximo 2 decimales.";
+    public const string QuotePaymentDateRequired = "La fecha del abono es obligatoria.";
+    public const string QuotePaymentDateInFuture = "La fecha del abono no puede ser futura.";
+
     public const string WorkspacesListed = "Espacios de trabajo consultados correctamente.";
     public const string SignInRegistered = "Ingreso registrado correctamente.";
 }

@@ -15,6 +15,9 @@ public static class DependencyInjectionConfiguration
                 options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
                 options.ValueProviderFactories.RemoveType<QueryStringValueProviderFactory>();
                 options.ValueProviderFactories.Add(new SnakeCaseQueryStringValueProviderFactory());
+                options.ValueProviderFactories.RemoveType<FormValueProviderFactory>();
+                options.ValueProviderFactories.RemoveType<JQueryFormValueProviderFactory>();
+                options.ValueProviderFactories.Add(new SnakeCaseFormValueProviderFactory());
             })
             .AddJsonOptions(options => JsonConfiguration.Apply(options.JsonSerializerOptions));
         services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponse.Create);

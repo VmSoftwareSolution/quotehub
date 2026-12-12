@@ -1,0 +1,5 @@
+export const suggestedDeclarations = [
+  'No obligatoriedad de facturar electrónicamente: Soy persona natural no obligada a expedir factura electrónica de venta ni documento equivalente, de conformidad con lo establecido en el artículo 616-2 del Estatuto Tributario, el Decreto 1625 de 2016 y las resoluciones vigentes de la DIAN.',
+  'Calidad tributaria (IVA y Renta): Cumplo con la totalidad de los requisitos legales vigentes (parágrafo 3 del artículo 437 del Estatuto Tributario) para pertenecer al régimen de No Responsables del Impuesto sobre las Ventas (IVA) y soy Declarante del Impuesto sobre la Renta, información que suministro para la correcta aplicación de las retenciones en la fuente vigentes.',
+  'Aportes al Sistema de Seguridad Social Integral (PILA): Me encuentro afiliado y al día en el pago de mis aportes a Salud, Pensión y Riesgos Laborales (ARL), liquidados sobre el Ingreso Base de Cotización (IBC) legalmente exigible (40% del valor mensualizado del contrato, con piso de 1 SMMLV), conforme a la Ley 1955 de 2019 y normas concordantes.',
+].join('\n\n')

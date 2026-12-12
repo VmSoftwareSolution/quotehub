@@ -11,3 +11,10 @@ export const ccLengthMessage = `La cédula debe tener entre ${minCcLength} y ${m
 export function isValidCcLength(value: string): boolean {
   return value.length >= minCcLength && value.length <= maxCcLength
 }
+
+const thousands = /\B(?=(\d{3})+(?!\d))/g
+
+export function formatDocumentNumber(documentNumber: string, verificationDigit: number | null): string {
+  const grouped = documentNumber.replace(thousands, '.')
+  return verificationDigit === null ? grouped : `${grouped}-${verificationDigit}`
+}

@@ -37,7 +37,7 @@ export function describeApiError(error: unknown): string {
   if (error.status === 401) {
     return 'Tu sesión expiró. Vuelve a iniciar sesión.'
   }
-  if (error.status === 403) {
+  if (error.status === 403 && !error.problem.code) {
     return 'No tienes permiso para realizar esta acción.'
   }
   if (error.status === 404 && !error.problem.code) {
@@ -47,4 +47,12 @@ export function describeApiError(error: unknown): string {
     return `Ocurrió un error inesperado. Si persiste, comunícate con soporte indicando el código ${error.correlationId}.`
   }
   return error.problem.title ?? 'No fue posible completar la solicitud.'
+}
+
+export function hasErrorCode(error: unknown, code: string): boolean {
+  return error instanceof ApiError && error.problem.code === code
+}
+
+export function isRejectedByServer(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500
 }

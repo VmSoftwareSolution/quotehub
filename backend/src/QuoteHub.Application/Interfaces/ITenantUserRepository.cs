@@ -13,6 +13,8 @@ public interface ITenantUserRepository
 
     Task<TenantUserEntity?> FindByEmailAsync(Guid tenantId, string email, CancellationToken cancellationToken);
 
+    Task<TenantUserEntity?> FindActiveByIdentityAsync(Guid tenantId, string identityId, CancellationToken cancellationToken);
+
     Task<UserRole?> FindActiveRoleAsync(Guid tenantId, string identityId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<WorkspaceMembership>> ListActiveWorkspacesAsync(string identityId, CancellationToken cancellationToken);
