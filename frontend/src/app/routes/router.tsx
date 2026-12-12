@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router'
+import { CreateTenantPage } from '@/pages/CreateTenantPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { TenantsPage } from '@/pages/TenantsPage'
@@ -16,10 +17,18 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       {
-        path: 'admin/tenants/new',
+        path: 'admin/tenants',
         element: (
           <RequireRole role="super_admin">
             <TenantsPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: 'admin/tenants/new',
+        element: (
+          <RequireRole role="super_admin">
+            <CreateTenantPage />
           </RequireRole>
         ),
       },

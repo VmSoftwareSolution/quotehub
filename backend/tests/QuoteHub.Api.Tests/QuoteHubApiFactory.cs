@@ -7,9 +7,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
 using QuoteHub.Application.Abstractions.Messaging;
+using QuoteHub.Application.Common.Pagination;
 using QuoteHub.Application.Common.Responses;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Commands;
 using QuoteHub.Application.Features.Tenants.CreateTenant.Dtos;
+using QuoteHub.Application.Features.Tenants.ListTenants.Dtos;
+using QuoteHub.Application.Features.Tenants.ListTenants.Queries;
 
 namespace QuoteHub.Api.Tests;
 
@@ -17,6 +20,9 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
 {
     public IRequestHandler<CreateTenantCommand, ResultDto<CreateTenantResponseDto>> CreateTenantHandler { get; } =
         Substitute.For<IRequestHandler<CreateTenantCommand, ResultDto<CreateTenantResponseDto>>>();
+
+    public IRequestHandler<ListTenantsQuery, ResultDto<PagedResultDto<TenantSummaryDto>>> ListTenantsHandler { get; } =
+        Substitute.For<IRequestHandler<ListTenantsQuery, ResultDto<PagedResultDto<TenantSummaryDto>>>>();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -38,6 +44,8 @@ public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IRequestHandler<CreateTenantCommand, ResultDto<CreateTenantResponseDto>>>();
             services.AddSingleton(CreateTenantHandler);
+            services.RemoveAll<IRequestHandler<ListTenantsQuery, ResultDto<PagedResultDto<TenantSummaryDto>>>>();
+            services.AddSingleton(ListTenantsHandler);
         });
     }
 

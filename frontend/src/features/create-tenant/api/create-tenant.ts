@@ -1,5 +1,5 @@
-import { useMutation } from '@tanstack/react-query'
-import type { DocumentType, PersonType } from '@/entities/tenant'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tenantQueryKeys, type DocumentType, type PersonType } from '@/entities/tenant'
 import { apiRequest } from '@/shared/api'
 
 export interface CreateTenantRequest {
@@ -25,8 +25,11 @@ export interface CreateTenantResponse {
 }
 
 export function useCreateTenant() {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationFn: (request: CreateTenantRequest) =>
       apiRequest<CreateTenantResponse>('/api/admin/tenants', { method: 'POST', body: request }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tenantQueryKeys.all }),
   })
 }

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { CreateTenantResponse } from '../api/create-tenant'
 import { Button } from '@/shared/ui/Button'
 import { CopyButton } from '@/shared/ui/CopyButton'
@@ -32,8 +33,11 @@ export function CreateTenantSuccess({ message, result, displayName, adminEmail, 
             <IdRow label="ID del administrador" value={result.admin_user_id} />
           </dl>
 
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button onClick={onCreateAnother}>Crear otro espacio de trabajo</Button>
+            <Link to="/admin/tenants" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+              Ver espacios de trabajo
+            </Link>
           </div>
         </div>
       </div>

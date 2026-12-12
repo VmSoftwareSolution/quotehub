@@ -6,7 +6,14 @@ public static class Message
     public const string InvalidRequestValue = "Falta un campo obligatorio o el valor no tiene el formato esperado.";
     public const string UnexpectedError = "Ocurrió un error inesperado. Si persiste, comunícate con soporte indicando el correlation_id.";
 
+    public const string PageInvalid = "La página debe ser mayor o igual a 1.";
+    public const string PageSizeInvalid = "El tamaño de página debe estar entre 1 y 100.";
+    public const string SortOrderInvalid = "El orden debe ser asc o desc.";
+
     public const string TenantCreated = "El espacio de trabajo se creó correctamente.";
+    public const string TenantsListed = "Espacios de trabajo consultados correctamente.";
+    public const string TenantSortByInvalid = "Solo se puede ordenar por name, document_number, status o created_at.";
+    public const string TenantDocumentNumberFilterInvalid = "La identificación solo admite dígitos.";
     public const string TenantDocumentAlreadyRegistered = "La identificación ya está registrada en otro espacio de trabajo.";
     public const string TenantJuridicaRequiresNit = "Una persona jurídica debe identificarse con NIT.";
     public const string TenantNaturalRequiresCc = "Una persona natural debe identificarse con cédula de ciudadanía (CC).";

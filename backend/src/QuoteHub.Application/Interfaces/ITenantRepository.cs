@@ -7,5 +7,7 @@ public interface ITenantRepository
 {
     Task<bool> ExistsByDocumentAsync(DocumentType documentType, string documentNumber, CancellationToken cancellationToken);
 
+    Task<PagedEntities<TenantEntity>> ListAsync(TenantListCriteria criteria, CancellationToken cancellationToken);
+
     void Add(TenantEntity tenant);
 }

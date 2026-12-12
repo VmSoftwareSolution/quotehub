@@ -32,7 +32,7 @@ export function AppLayout() {
               Inicio
             </NavLink>
             {hasRole(session, 'super_admin') && (
-              <NavLink to="/admin/tenants/new" className={navLinkClassName}>
+              <NavLink to="/admin/tenants" className={navLinkClassName}>
                 Espacios de trabajo
               </NavLink>
             )}

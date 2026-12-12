@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using QuoteHub.Api.Filters;
 using QuoteHub.Api.Middlewares;
 
@@ -9,7 +10,12 @@ public static class DependencyInjectionConfiguration
     public static IServiceCollection AddApi(this IServiceCollection services, IConfiguration configuration)
     {
         services
-            .AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+            .AddControllers(options =>
+            {
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+                options.ValueProviderFactories.RemoveType<QueryStringValueProviderFactory>();
+                options.ValueProviderFactories.Add(new SnakeCaseQueryStringValueProviderFactory());
+            })
             .AddJsonOptions(options => JsonConfiguration.Apply(options.JsonSerializerOptions));
         services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponse.Create);
 

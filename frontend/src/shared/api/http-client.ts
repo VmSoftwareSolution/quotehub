@@ -6,6 +6,14 @@ export interface ApiResponse<T> {
   results: T
 }
 
+export interface PagedResult<T> {
+  items: T[]
+  page: number
+  page_size: number
+  total_count: number
+  total_pages: number
+}
+
 type AccessTokenProvider = () => Promise<string | undefined>
 
 const correlationHeader = 'X-Correlation-ID'
