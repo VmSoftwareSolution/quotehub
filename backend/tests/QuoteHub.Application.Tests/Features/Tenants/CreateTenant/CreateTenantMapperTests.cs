@@ -10,7 +10,7 @@ public class CreateTenantMapperTests
     [Fact]
     public void ToTenantEntity_CopiesFieldsAndCreatesActiveTenant()
     {
-        var dto = CreateTenantCommands.Juridica().Tenant with { DisplayName = " Acme ", LegalName = " Acme S.A.S. ", Rut = "800197268-4" };
+        var dto = CreateTenantCommands.Juridica().Tenant with { DisplayName = " Acme ", LegalName = " Acme S.A.S. ", Ruts = [" 800197268-4 ", "RUT-2"] };
 
         var tenant = dto.ToTenantEntity(Now);
 
@@ -21,7 +21,13 @@ public class CreateTenantMapperTests
         Assert.Equal(DocumentType.NIT, tenant.DocumentType);
         Assert.Equal("800197268", tenant.DocumentNumber);
         Assert.Equal(4, tenant.VerificationDigit);
-        Assert.Equal("800197268-4", tenant.Rut);
+        Assert.Equal(["800197268-4", "RUT-2"], tenant.Ruts.Select(r => r.Rut));
+        Assert.All(tenant.Ruts, r =>
+        {
+            Assert.Equal(tenant.Id, r.TenantId);
+            Assert.NotEqual(Guid.Empty, r.Id);
+            Assert.Equal(Now, r.CreatedAt);
+        });
         Assert.True(tenant.RequireApprovalForPdf);
         Assert.True(tenant.IsActive);
         Assert.Equal(Now, tenant.CreatedAt);
@@ -30,10 +36,18 @@ public class CreateTenantMapperTests
     [Fact]
     public void ToTenantEntity_BlankOptionalFields_AreStoredAsNull()
     {
-        var tenant = (CreateTenantCommands.Natural().Tenant with { LegalName = "  ", Rut = " " }).ToTenantEntity(Now);
+        var tenant = (CreateTenantCommands.Natural().Tenant with { LegalName = "  " }).ToTenantEntity(Now);
 
         Assert.Null(tenant.LegalName);
-        Assert.Null(tenant.Rut);
+        Assert.Empty(tenant.Ruts);
+    }
+
+    [Fact]
+    public void ToTenantEntity_SkipsBlankRuts()
+    {
+        var tenant = (CreateTenantCommands.Natural().Tenant with { Ruts = ["RUT-1", " "] }).ToTenantEntity(Now);
+
+        Assert.Equal(["RUT-1"], tenant.Ruts.Select(r => r.Rut));
     }
 
     [Fact]

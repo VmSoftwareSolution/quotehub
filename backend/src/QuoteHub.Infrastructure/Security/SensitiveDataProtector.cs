@@ -56,8 +56,6 @@ public sealed class SensitiveDataProtector
         return Encoding.UTF8.GetString(plainBytes);
     }
 
-    // El cifrado es aleatorio (mismo valor, texto distinto cada vez), así que no sirve para WHERE ni para índices
-    // únicos. Esta huella es determinista y, al llevar llave, no se puede revertir probando todas las cédulas.
     public string ComputeLookupHash(string value) =>
         Convert.ToHexStringLower(HMACSHA256.HashData(_lookupHashKey, Encoding.UTF8.GetBytes(value)));
 }

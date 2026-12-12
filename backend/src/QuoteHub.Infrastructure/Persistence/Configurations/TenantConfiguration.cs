@@ -27,8 +27,12 @@ internal sealed class TenantConfiguration(EncryptedStringConverter encryptedStri
         builder.Property(t => t.LegalName).HasMaxLength(200);
         builder.Property(t => t.DocumentType).HasConversion<string>().HasMaxLength(5);
         builder.Property(t => t.DocumentNumber).HasConversion(_encryptedString);
-        builder.Property(nameof(TenantEntity.Rut)).HasConversion(_encryptedString);
         builder.Property<string>(DocumentHashProperty).IsRequired().HasMaxLength(LookupHashLength).IsFixedLength();
+
+        builder.HasMany(t => t.Ruts)
+            .WithOne()
+            .HasForeignKey(r => r.TenantId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(nameof(TenantEntity.DocumentType), DocumentHashProperty)
             .IsUnique()

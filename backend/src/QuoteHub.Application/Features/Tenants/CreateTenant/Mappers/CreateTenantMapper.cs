@@ -9,20 +9,25 @@ namespace QuoteHub.Application.Features.Tenants.CreateTenant.Mappers;
 
 public static class CreateTenantMapper
 {
-    public static TenantEntity ToTenantEntity(this CreateTenantRequestDto dto, DateTimeOffset now) => new()
+    public static TenantEntity ToTenantEntity(this CreateTenantRequestDto dto, DateTimeOffset now)
     {
-        Id = Guid.CreateVersion7(now),
-        PersonType = dto.PersonType,
-        DisplayName = dto.DisplayName.Trim(),
-        LegalName = NullIfBlank(dto.LegalName),
-        DocumentType = dto.DocumentType,
-        DocumentNumber = dto.DocumentNumber,
-        VerificationDigit = dto.VerificationDigit,
-        Rut = NullIfBlank(dto.Rut),
-        RequireApprovalForPdf = dto.RequireApprovalForPdf,
-        IsActive = true,
-        CreatedAt = now,
-    };
+        var tenantId = Guid.CreateVersion7(now);
+
+        return new TenantEntity
+        {
+            Id = tenantId,
+            PersonType = dto.PersonType,
+            DisplayName = dto.DisplayName.Trim(),
+            LegalName = NullIfBlank(dto.LegalName),
+            DocumentType = dto.DocumentType,
+            DocumentNumber = dto.DocumentNumber,
+            VerificationDigit = dto.VerificationDigit,
+            Ruts = ToTenantRuts(dto.Ruts, tenantId, now),
+            RequireApprovalForPdf = dto.RequireApprovalForPdf,
+            IsActive = true,
+            CreatedAt = now,
+        };
+    }
 
     public static NewIdentityUser ToNewIdentityUser(this InitialAdminDto dto, TenantEntity tenant) => new()
     {
@@ -49,6 +54,19 @@ public static class CreateTenantMapper
 
     public static ResultDto<CreateTenantResponseDto> ToResult(TenantEntity tenant, TenantUserEntity admin) =>
         ResultDto<CreateTenantResponseDto>.Success(new CreateTenantResponseDto(tenant.Id, admin.Id), Message.TenantCreated);
+
+    private static List<TenantRutEntity> ToTenantRuts(IReadOnlyList<string>? ruts, Guid tenantId, DateTimeOffset now) =>
+        (ruts ?? [])
+            .Select(NullIfBlank)
+            .OfType<string>()
+            .Select(rut => new TenantRutEntity
+            {
+                Id = Guid.CreateVersion7(now),
+                TenantId = tenantId,
+                Rut = rut,
+                CreatedAt = now,
+            })
+            .ToList();
 
     private static string AdminDocumentNumber(InitialAdminDto dto, TenantEntity tenant) =>
         NullIfBlank(dto.DocumentNumber) ?? tenant.DocumentNumber;

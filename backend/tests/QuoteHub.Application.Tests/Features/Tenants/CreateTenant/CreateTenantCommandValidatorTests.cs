@@ -23,6 +23,14 @@ public class CreateTenantCommandValidatorTests
     }
 
     [Fact]
+    public void Validate_SeveralDistinctRuts_Passes()
+    {
+        var valid = CreateTenantCommands.Juridica();
+
+        Assert.True(_validator.Validate(valid with { Tenant = valid.Tenant with { Ruts = ["RUT-1", "RUT-2", "RUT-3"] } }).IsValid);
+    }
+
+    [Fact]
     public void Validate_ValidNaturalWithoutAdminIdentification_Passes()
     {
         Assert.True(_validator.Validate(CreateTenantCommands.Natural()).IsValid);
@@ -44,6 +52,7 @@ public class CreateTenantCommandValidatorTests
             { valid with { Tenant = tenant with { Admin = tenant.Admin with { TemporaryPassword = "short" } } }, "admin.temporary_password" },
             { valid with { Tenant = tenant with { Admin = tenant.Admin with { DocumentNumber = "79.111.222" } } }, "admin.document_number" },
             { valid with { Tenant = tenant with { Admin = null! } }, "admin" },
+            { valid with { Tenant = tenant with { Ruts = ["RUT-1", new string('9', 21)] } }, "ruts[1]" },
         };
     }
 
@@ -71,6 +80,9 @@ public class CreateTenantCommandValidatorTests
             { natural with { Tenant = natural.Tenant with { DocumentType = DocumentType.NIT } }, "document_type", Message.TenantNaturalRequiresCc },
             { natural with { Tenant = natural.Tenant with { LegalName = "Ana S.A.S." } }, "legal_name", Message.TenantLegalNameNotAllowed },
             { natural with { Tenant = natural.Tenant with { VerificationDigit = 3 } }, "verification_digit", Message.TenantVerificationDigitNotAllowed },
+            { natural with { Tenant = natural.Tenant with { Ruts = [" "] } }, "ruts[0]", Message.TenantRutRequired },
+            { natural with { Tenant = natural.Tenant with { Ruts = ["RUT-1", " rut-1 "] } }, "ruts", Message.TenantRutsDuplicated },
+            { natural with { Tenant = natural.Tenant with { Ruts = [.. Enumerable.Range(1, 11).Select(i => $"RUT-{i}")] } }, "ruts", Message.TenantRutsTooMany },
         };
     }
 

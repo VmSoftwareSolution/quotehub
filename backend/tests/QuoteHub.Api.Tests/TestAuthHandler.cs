@@ -7,7 +7,6 @@ using QuoteHub.Api.Policies;
 
 namespace QuoteHub.Api.Tests;
 
-/// <summary>Authenticates requests carrying the realm roles in <see cref="RolesHeader"/>; no header means anonymous.</summary>
 internal sealed class TestAuthHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,

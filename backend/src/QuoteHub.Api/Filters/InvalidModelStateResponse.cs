@@ -28,7 +28,6 @@ public static class InvalidModelStateResponse
         return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
     }
 
-    // "$.admin.email" -> "admin.email"; the root ("$") or the action parameter itself -> "body".
     private static string ToField(string key) =>
         key.StartsWith("$.", StringComparison.Ordinal) ? key[2..] : _bodyField;
 }

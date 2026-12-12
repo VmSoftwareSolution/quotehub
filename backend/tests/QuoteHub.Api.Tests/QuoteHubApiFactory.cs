@@ -13,10 +13,6 @@ using QuoteHub.Application.Features.Tenants.CreateTenant.Dtos;
 
 namespace QuoteHub.Api.Tests;
 
-/// <summary>
-/// Runs the real HTTP pipeline (controllers, sender, validation behaviour, exception handler) with the
-/// use-case handler replaced, so the tests cover everything between the wire and the application layer.
-/// </summary>
 public sealed class QuoteHubApiFactory : WebApplicationFactory<Program>
 {
     public IRequestHandler<CreateTenantCommand, ResultDto<CreateTenantResponseDto>> CreateTenantHandler { get; } =

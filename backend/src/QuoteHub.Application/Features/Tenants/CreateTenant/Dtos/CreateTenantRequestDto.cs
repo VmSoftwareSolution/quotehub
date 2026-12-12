@@ -16,7 +16,7 @@ public sealed record CreateTenantRequestDto
 
     public int? VerificationDigit { get; init; }
 
-    public string? Rut { get; init; }
+    public IReadOnlyList<string>? Ruts { get; init; }
 
     public bool RequireApprovalForPdf { get; init; }
 

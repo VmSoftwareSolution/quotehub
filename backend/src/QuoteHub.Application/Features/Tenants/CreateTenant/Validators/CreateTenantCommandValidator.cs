@@ -11,6 +11,8 @@ public sealed class CreateTenantCommandValidator : AbstractValidator<CreateTenan
 {
     private const string _digitsOnly = "^[0-9]+$";
     private const int _maxDocumentLength = 15;
+    private const int _maxRuts = 10;
+    private const int _maxRutLength = 20;
 
     public CreateTenantCommandValidator()
     {
@@ -21,7 +23,12 @@ public sealed class CreateTenantCommandValidator : AbstractValidator<CreateTenan
         RuleFor(x => x.Tenant.LegalName).MaximumLength(200);
         RuleFor(x => x.Tenant.DocumentNumber).NotEmpty().Matches(_digitsOnly).MaximumLength(_maxDocumentLength);
         RuleFor(x => x.Tenant.VerificationDigit).InclusiveBetween(0, 9);
-        RuleFor(x => x.Tenant.Rut).MaximumLength(20);
+        RuleFor(x => x.Tenant.Ruts)
+            .Must(ruts => ruts is null || ruts.Count <= _maxRuts).WithMessage(Message.TenantRutsTooMany)
+            .Must(HaveNoDuplicates).WithMessage(Message.TenantRutsDuplicated);
+        RuleForEach(x => x.Tenant.Ruts)
+            .NotEmpty().WithMessage(Message.TenantRutRequired)
+            .MaximumLength(_maxRutLength);
 
         When(x => x.Tenant.PersonType == PersonType.Juridica, ApplyJuridicaRules);
         When(x => x.Tenant.PersonType == PersonType.Natural, ApplyNaturalRules);
@@ -51,6 +58,11 @@ public sealed class CreateTenantCommandValidator : AbstractValidator<CreateTenan
 
     private static bool MatchesNit(string documentNumber, int? digit) =>
         digit is null || NitVerificationDigit.Calculate(documentNumber) == digit;
+
+    private static bool HaveNoDuplicates(IReadOnlyList<string>? ruts) =>
+        ruts is null || ruts.Where(rut => !string.IsNullOrWhiteSpace(rut))
+            .GroupBy(rut => rut.Trim(), StringComparer.OrdinalIgnoreCase)
+            .All(group => group.Count() == 1);
 
     private static bool IsDigits(string? value) =>
         !string.IsNullOrEmpty(value) && value.Length <= _maxDocumentLength && value.All(char.IsAsciiDigit);

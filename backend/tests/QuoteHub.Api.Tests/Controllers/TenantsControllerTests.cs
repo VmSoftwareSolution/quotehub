@@ -26,6 +26,7 @@ public class TenantsControllerTests(QuoteHubApiFactory factory) : IClassFixture<
         document_type = "NIT",
         document_number = documentNumber,
         verification_digit = verificationDigit,
+        ruts = new[] { "800197268-4", "RUT-2" },
         require_approval_for_pdf = true,
         admin = new { document_number = "79111222", full_name = "Carlos Gómez", email = "carlos@acme.co", temporary_password = "Temporal123*" },
     };
@@ -54,7 +55,7 @@ public class TenantsControllerTests(QuoteHubApiFactory factory) : IClassFixture<
     {
         var created = new CreateTenantResponseDto(Guid.CreateVersion7(), Guid.CreateVersion7());
         _factory.CreateTenantHandler
-            .Handle(Arg.Is<CreateTenantCommand>(c => c.Tenant.PersonType == PersonType.Juridica && c.Tenant.Admin.Email == "carlos@acme.co"), Arg.Any<CancellationToken>())
+            .Handle(Arg.Is<CreateTenantCommand>(c => c.Tenant.PersonType == PersonType.Juridica && c.Tenant.Admin.Email == "carlos@acme.co" && c.Tenant.Ruts!.SequenceEqual(new[] { "800197268-4", "RUT-2" })), Arg.Any<CancellationToken>())
             .Returns(ResultDto<CreateTenantResponseDto>.Success(created, Message.TenantCreated));
 
         var response = await _factory.CreateClientWithRoles("super_admin").PostAsJsonAsync(Route, Juridica());

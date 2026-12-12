@@ -18,7 +18,7 @@ public sealed class TenantEntity
 
     public int? VerificationDigit { get; set; }
 
-    public string? Rut { get; set; }
+    public required List<TenantRutEntity> Ruts { get; set; }
 
     public required bool RequireApprovalForPdf { get; set; }
 

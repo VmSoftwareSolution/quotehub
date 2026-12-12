@@ -7,10 +7,6 @@ using QuoteHub.Infrastructure.Security;
 
 namespace QuoteHub.Infrastructure.Tests.Persistence;
 
-/// <summary>
-/// El esquema se crea con los scripts de <c>database/ddl</c>, no desde EF. Este test falla si una tabla, columna o
-/// índice único del modelo de EF no está en los scripts, para que el SQL y el código no se desalineen en silencio.
-/// </summary>
 public sealed class DatabaseScriptsTests
 {
     private static readonly string Scripts = ReadDdlScripts();

@@ -15,6 +15,9 @@ public static class Message
     public const string TenantVerificationDigitRequired = "El dígito de verificación es obligatorio para un NIT.";
     public const string TenantVerificationDigitInvalid = "El dígito de verificación no corresponde al NIT.";
     public const string TenantVerificationDigitNotAllowed = "Una persona natural no lleva dígito de verificación.";
+    public const string TenantRutRequired = "El RUT no puede estar vacío.";
+    public const string TenantRutsTooMany = "Se pueden registrar máximo 10 RUT.";
+    public const string TenantRutsDuplicated = "No se puede registrar el mismo RUT más de una vez.";
 
     public const string UserAdminDocumentNumberRequired = "La cédula del administrador inicial es obligatoria para una persona jurídica.";
     public const string UserAdminFullNameRequired = "El nombre del administrador inicial es obligatorio para una persona jurídica.";

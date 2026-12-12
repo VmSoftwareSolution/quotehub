@@ -35,6 +35,7 @@ public sealed class QuoteHubDbContext(DbContextOptions<QuoteHubDbContext> option
         var encryptedString = new EncryptedStringConverter(_protector);
 
         modelBuilder.ApplyConfiguration(new TenantConfiguration(encryptedString));
+        modelBuilder.ApplyConfiguration(new TenantRutConfiguration(encryptedString));
         modelBuilder.ApplyConfiguration(new TenantUserConfiguration(encryptedString));
     }
 

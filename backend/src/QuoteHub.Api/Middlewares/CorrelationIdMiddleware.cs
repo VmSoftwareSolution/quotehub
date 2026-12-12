@@ -32,7 +32,6 @@ public sealed partial class CorrelationIdMiddleware(RequestDelegate next, ILogge
         }
     }
 
-    // Caller-supplied ids end up in logs: anything outside this shape is replaced to prevent log forging.
     [GeneratedRegex("^[A-Za-z0-9._-]{1,64}$")]
     private static partial Regex SafeId();
 }

@@ -8,7 +8,6 @@ CREATE TABLE IF NOT EXISTS tenants
     document_number          TEXT                     NOT NULL,
     document_hash            CHAR(64)                 NOT NULL,
     verification_digit       INTEGER                  NULL,
-    rut                      TEXT                     NULL,
     require_approval_for_pdf BOOLEAN                  NOT NULL,
     is_active                BOOLEAN                  NOT NULL,
     created_at               TIMESTAMP WITH TIME ZONE NOT NULL
